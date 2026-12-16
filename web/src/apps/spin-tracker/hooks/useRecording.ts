@@ -1,4 +1,5 @@
 import { useState, useCallback, useRef, useEffect } from 'react'
+import { videoBitrate } from '@spin/lib/capture'
 
 /**
  * MediaRecorder 管理 Hook
@@ -13,10 +14,9 @@ export function getVideoExtension(mimeType: string): string {
 
 function pickMimeType(): string {
   const candidates = [
-    'video/mp4;codecs=h264,aac',
     'video/mp4',
-    'video/webm;codecs=vp9,opus',
-    'video/webm;codecs=vp8,opus',
+    'video/webm;codecs=vp8',
+    'video/webm;codecs=vp9',
     'video/webm',
   ]
   for (const c of candidates) {
@@ -30,6 +30,7 @@ export function useRecording() {
   const chunksRef = useRef<Blob[]>([])
   const resolveRef = useRef<((blob: Blob | null) => void) | null>(null)
   const [isRecording, setIsRecording] = useState(false)
+  const completed = useRef<Blob | null>(null)
 
   const isSupported = typeof window !== 'undefined' && typeof MediaRecorder !== 'undefined'
 
@@ -47,10 +48,12 @@ export function useRecording() {
     }
 
     chunksRef.current = []
+    completed.current = null
     const mimeType = pickMimeType()
+    const videoBitsPerSecond = videoBitrate(stream.getVideoTracks()[0].getSettings())
     let recorder: MediaRecorder
     try {
-      recorder = new MediaRecorder(stream, { ...(mimeType && { mimeType }), videoBitsPerSecond: 5_000_000 })
+      recorder = new MediaRecorder(stream, { ...(mimeType && { mimeType }), videoBitsPerSecond })
     } catch {
       try {
         recorder = new MediaRecorder(stream)
@@ -68,7 +71,9 @@ export function useRecording() {
       chunksRef.current = []
       recorderRef.current = null
       setIsRecording(false)
-      resolveRef.current?.(blob.size ? blob : null)
+      const result = blob.size ? blob : null
+      if (resolveRef.current) resolveRef.current(result)
+      else completed.current = result
       resolveRef.current = null
     }
     recorder.onerror = () => {
@@ -89,8 +94,9 @@ export function useRecording() {
   const stopRecording = useCallback((): Promise<Blob | null> => {
     return new Promise(resolve => {
       const r = recorderRef.current
-      if (!r || r.state === 'inactive') {
-        resolve(null)
+      if (!r) {
+        resolve(completed.current)
+        completed.current = null
         return
       }
       const timer = window.setTimeout(() => {
@@ -103,7 +109,7 @@ export function useRecording() {
         }
       }, 4000)
       resolveRef.current = blob => { clearTimeout(timer); resolve(blob) }
-      try { r.stop() } catch { r.onerror?.(new Event('error')) }
+      try { if (r.state !== 'inactive') r.stop() } catch { r.onerror?.(new Event('error')) }
     })
   }, [])
 

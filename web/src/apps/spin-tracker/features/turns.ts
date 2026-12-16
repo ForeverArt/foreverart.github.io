@@ -1,6 +1,6 @@
 import { LANDMARKS as L, type PoseLandmark } from '@/platforms/figure-skating/core'
-import { computeCenterDrift } from './motion'
-import { computeTorsoLength, median } from './scale'
+import { measureForm, torsoSize, type Form } from './form'
+import { median } from './scale'
 import { computeSpineTilt3D, computeTiltStats } from './spine'
 
 export interface Turn {
@@ -9,6 +9,7 @@ export interface Turn {
   rpm: number
   wobble: number | null
   drift: number | null
+  form?: Form
 }
 
 export function manualRPM(start: number | null, end: number | null, count: number) {
@@ -24,12 +25,12 @@ export function observe(landmarks: PoseLandmark[] | null, aspect: number) {
   if (!landmarks || !torso.every(id => visible(landmarks[id]))) return null
   // MediaPipe x and z are in image widths, y is in image heights.
   const frame = landmarks.map(p => ({ ...p, x: p.x * aspect, z: Number.isFinite(p.z) ? p.z! * aspect : undefined }))
-  const length = computeTorsoLength(frame)
+  const length = torsoSize(frame)
   if (!length || length < 0.07) return null
   return {
     signal: (frame[L.LEFT_SHOULDER].x - frame[L.RIGHT_SHOULDER].x) / length,
     tilt: computeSpineTilt3D(frame),
-    feet: ankles.every(id => visible(landmarks[id])) ? frame : null,
+    feet: ankles.every(id => visible(landmarks[id])) ? frame.map((p,i) => visible(landmarks[i]) ? p : {...p, visibility:0}) : null,
   }
 }
 
@@ -42,10 +43,13 @@ function measure(samples: Sample[], start: number, end: number): Turn {
   const minValid = Math.max(5, Math.ceil(samples.length * 0.75))
   const angles = samples.flatMap(s => s.tilt === null ? [] : [s.tilt])
   const feet = samples.flatMap(s => s.feet ? [s.feet] : [])
+  const tilt = angles.length >= minValid ? computeTiltStats(angles) : null
+  const geometry = feet.length >= minValid ? measureForm(feet, tilt?.baselineTilt ?? null) : null
   return {
     start, end, rpm: 60000 / (end - start),
-    wobble: angles.length >= minValid ? computeTiltStats(angles).tiltWobble : null,
-    drift: feet.length >= minValid ? computeCenterDrift(feet) : null,
+    wobble: tilt?.tiltWobble ?? null,
+    drift: geometry?.drift ?? null,
+    form: geometry?.form,
   }
 }
 

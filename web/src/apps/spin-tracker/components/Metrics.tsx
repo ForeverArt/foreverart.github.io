@@ -16,7 +16,7 @@ export function Metrics({ count, data, summary = false }: {
     { name: summary ? '平均转速' : '实时转速', icon: Gauge, value: data?.rpm?.toFixed(), unit: 'RPM', color: 'var(--mint)' },
     { name: '完整圈数', icon: RotateCw, value: count, unit: '圈', color: '#83baff' },
     { name: '躯干晃动', icon: Axis3D, value: data?.wobble?.toFixed(1), unit: '°', color: '#c1a2ff' },
-    { name: '双踝横移', icon: MoveHorizontal, value: data?.drift == null ? null : (data.drift * 100).toFixed(1), unit: '%', color: '#ffbd78' },
+    { name: '支撑横移', icon: MoveHorizontal, value: data?.drift == null ? null : (data.drift * 100).toFixed(1), unit: '%', color: '#ffbd78' },
   ]
   return <dl className="st-metrics">
     {rows.map(({ name, icon: Icon, value, color, unit }) => <div key={name}>

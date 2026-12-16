@@ -11,6 +11,7 @@ type PoseInstance = {
 
 export interface MediaPipePoseProviderOptions {
   locateFile?: (file: string) => string
+  smoothLandmarks?: boolean
 }
 
 /**
@@ -31,7 +32,7 @@ export class MediaPipePoseProvider {
 
     pose.setOptions({
       modelComplexity: 1,
-      smoothLandmarks: true,
+      smoothLandmarks: this.options.smoothLandmarks ?? true,
       enableSegmentation: false,
       smoothSegmentation: false,
       minDetectionConfidence: 0.5,

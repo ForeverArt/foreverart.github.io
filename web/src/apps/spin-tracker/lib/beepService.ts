@@ -16,13 +16,23 @@ function getContext(): AudioContext | null {
   if (!ctx) {
     const AC = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext
     if (!AC) return null
-    ctx = new AC()
+    try { ctx = new AC() } catch { return null }
   }
   // 浏览器自动播放策略：suspend 状态下尝试恢复
   if (ctx.state === 'suspended') {
-    void ctx.resume()
+    void ctx.resume().catch(() => {})
   }
   return ctx
+}
+
+export function unlockAudio() { getContext() }
+
+export function turnTone(count: number, goal: boolean, volume: number) {
+  const audio = getContext()
+  if (!audio || volume <= 0) return
+  const at = audio.currentTime
+  playTone(audio, goal ? 1320 : count%5 ? 740 : 990, at, 0.085, volume*0.18)
+  if (goal) playTone(audio, 1760, at+0.1, 0.11, volume*0.18)
 }
 
 /** 播放单个音符 */
@@ -51,19 +61,19 @@ function playTone(
 }
 
 /** 开始检测提示音：E6 → A6 上行双音 */
-export function playStartBeep(): void {
+export function playStartBeep(volume = 1): void {
   const audioCtx = getContext()
   if (!audioCtx) return
   const t = audioCtx.currentTime
-  playTone(audioCtx, 1318.5, t, 0.12, 0.25)       // E6
-  playTone(audioCtx, 1760.0, t + 0.13, 0.18, 0.25) // A6
+  playTone(audioCtx, 1318.5, t, 0.12, 0.25*volume)
+  playTone(audioCtx, 1760.0, t + 0.13, 0.18, 0.25*volume)
 }
 
 /** 结束检测提示音：A6 → E6 下行双音 */
-export function playStopBeep(): void {
+export function playStopBeep(volume = 1): void {
   const audioCtx = getContext()
   if (!audioCtx) return
   const t = audioCtx.currentTime
-  playTone(audioCtx, 1760.0, t, 0.12, 0.25)        // A6
-  playTone(audioCtx, 1318.5, t + 0.13, 0.18, 0.25) // E6
+  playTone(audioCtx, 1760.0, t, 0.12, 0.25*volume)
+  playTone(audioCtx, 1318.5, t + 0.13, 0.18, 0.25*volume)
 }

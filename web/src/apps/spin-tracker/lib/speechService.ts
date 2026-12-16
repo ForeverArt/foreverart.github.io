@@ -46,6 +46,9 @@ const COOLDOWNS: Record<SpeechEvent, number> = {
 }
 
 class SpeechService {
+  private lastLive = -Infinity
+  private lastTip = ''
+  private lastTipAt = -Infinity
   private enabled = false
   private lastSpokenAt: Partial<Record<SpeechEvent, number>> = {}
   private voice: SpeechSynthesisVoice | null = null
@@ -81,7 +84,35 @@ class SpeechService {
   }
 
   isSupported() {
-    return typeof window !== 'undefined' && 'speechSynthesis' in window
+    return typeof window !== 'undefined' && !!window.speechSynthesis && typeof SpeechSynthesisUtterance !== 'undefined'
+  }
+
+  say(text: string, settings: { rate:number; volume:number }, kind: 'live'|'priority'|'review'|'tip' = 'live', finished?: (ok:boolean)=>void) {
+    if (!this.isSupported() || (!this.enabled && kind !== 'review')) return false
+    const now = performance.now()
+    const synth = window.speechSynthesis
+    if (kind === 'live' || kind === 'tip') {
+      if (synth.speaking || synth.pending || now-this.lastLive < (kind === 'tip' ? 700 : 1700)) return false
+      if (kind === 'tip' && text === this.lastTip && now-this.lastTipAt < 5500) return false
+      if (kind === 'tip') { this.lastTip = text; this.lastTipAt = now }
+    } else synth.cancel()
+    this.lastLive = now
+    const utterance = new SpeechSynthesisUtterance(text)
+    utterance.lang = 'zh-CN'
+    utterance.rate = settings.rate
+    utterance.volume = settings.volume
+    if (finished) {
+      utterance.onend = () => finished(true)
+      utterance.onerror = () => finished(false)
+    }
+    if (this.voice) utterance.voice = this.voice
+    synth.speak(utterance)
+    return true
+  }
+
+  stop() {
+    this.lastLive = this.lastTipAt = -Infinity
+    window.speechSynthesis?.cancel()
   }
 
   speak(event: SpeechEvent) {
