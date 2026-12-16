@@ -1,0 +1,1409 @@
+{
+  "target": "http://127.0.0.1:5193/spin-tracker",
+  "summary": {
+    "clips": 7,
+    "frames": 1692,
+    "visible": 1537,
+    "fullClipTurns": 81,
+    "referenceWindows": 12,
+    "referenceTurns": 66,
+    "windowTurns": 59,
+    "confirmed": 54,
+    "absoluteCountError": 12,
+    "speedCoverage": 12,
+    "negativeHits": 0,
+    "classified": 63
+  },
+  "reports": [
+    {
+      "file": "practice.mp4",
+      "assets": [
+        "http://127.0.0.1:5193/@vite/client",
+        "http://127.0.0.1:5193/src/main.tsx"
+      ],
+      "processed": 361,
+      "detected": 328,
+      "groups": [
+        6,
+        13
+      ],
+      "windows": [
+        {
+          "label": "直立展开，自由腿向画面左侧",
+          "first": 54,
+          "last": 135,
+          "expected": 4,
+          "observed": 4,
+          "confirmed": 4,
+          "referenceRpm": 88.8,
+          "reportedRpm": 85.7,
+          "verifiedRpm": 85.7
+        },
+        {
+          "label": "交叉收紧，背部横条朝镜头",
+          "first": 217,
+          "last": 280,
+          "expected": 9,
+          "observed": 9,
+          "confirmed": 5,
+          "referenceRpm": 256.9,
+          "reportedRpm": 253.4,
+          "verifiedRpm": 242.7
+        }
+      ],
+      "negativeHits": 0,
+      "turns": [
+        {
+          "startMs": 987,
+          "endMs": 1824,
+          "rpm": 71.7,
+          "shape": "upright",
+          "foot": "unknown",
+          "evidence": {
+            "channel": "head",
+            "corroborated": true,
+            "movingCamera": true,
+            "recovered": true
+          },
+          "basis": "geometry"
+        },
+        {
+          "startMs": 1824,
+          "endMs": 2530,
+          "rpm": 85,
+          "shape": "upright",
+          "foot": "unknown",
+          "evidence": {
+            "channel": "head",
+            "corroborated": true,
+            "movingCamera": true,
+            "recovered": true
+          },
+          "basis": "geometry"
+        },
+        {
+          "startMs": 2530,
+          "endMs": 3174,
+          "rpm": 93.1,
+          "shape": "upright",
+          "foot": "unknown",
+          "evidence": {
+            "channel": "head",
+            "corroborated": true,
+            "movingCamera": true,
+            "recovered": false
+          },
+          "basis": "geometry"
+        },
+        {
+          "startMs": 3174,
+          "endMs": 3861,
+          "rpm": 87.4,
+          "shape": "upright",
+          "foot": "unknown",
+          "evidence": {
+            "channel": "head",
+            "corroborated": true,
+            "movingCamera": false,
+            "recovered": true
+          },
+          "basis": "geometry"
+        },
+        {
+          "startMs": 3861,
+          "endMs": 4625,
+          "rpm": 78.5,
+          "shape": "upright",
+          "foot": "unknown",
+          "evidence": {
+            "channel": "head",
+            "corroborated": true,
+            "movingCamera": false,
+            "recovered": false
+          },
+          "basis": "geometry"
+        },
+        {
+          "startMs": 4625,
+          "endMs": 5262,
+          "rpm": 94.2,
+          "shape": "upright",
+          "foot": "unknown",
+          "evidence": {
+            "channel": "head",
+            "corroborated": true,
+            "movingCamera": false,
+            "recovered": false
+          },
+          "basis": "geometry"
+        },
+        {
+          "startMs": 6059,
+          "endMs": 6454,
+          "rpm": 151.7,
+          "shape": "upright",
+          "foot": "left",
+          "evidence": {
+            "channel": "depth",
+            "corroborated": true,
+            "movingCamera": false,
+            "recovered": false
+          },
+          "basis": "geometry"
+        },
+        {
+          "startMs": 6454,
+          "endMs": 6789,
+          "rpm": 179.1,
+          "shape": "upright",
+          "foot": "unknown",
+          "evidence": {
+            "channel": "depth",
+            "corroborated": true,
+            "movingCamera": false,
+            "recovered": false
+          },
+          "basis": "geometry"
+        },
+        {
+          "startMs": 6789,
+          "endMs": 7026,
+          "rpm": 253.8,
+          "shape": "upright",
+          "foot": "unknown",
+          "evidence": {
+            "channel": "depth",
+            "corroborated": true,
+            "movingCamera": false,
+            "recovered": false
+          },
+          "basis": "geometry"
+        },
+        {
+          "startMs": 7026,
+          "endMs": 7245,
+          "rpm": 274.3,
+          "shape": "upright",
+          "foot": "both",
+          "evidence": {
+            "channel": "depth",
+            "corroborated": true,
+            "movingCamera": false,
+            "recovered": false
+          },
+          "basis": "geometry"
+        },
+        {
+          "startMs": 7245,
+          "endMs": 7472,
+          "rpm": 263.7,
+          "shape": "upright",
+          "foot": "both",
+          "evidence": {
+            "channel": "depth",
+            "corroborated": true,
+            "movingCamera": false,
+            "recovered": false
+          },
+          "basis": "geometry"
+        },
+        {
+          "startMs": 7472,
+          "endMs": 7695,
+          "rpm": 269.6,
+          "shape": "upright",
+          "foot": "both",
+          "evidence": {
+            "channel": "depth",
+            "corroborated": false,
+            "movingCamera": false,
+            "recovered": false
+          },
+          "basis": "geometry"
+        },
+        {
+          "startMs": 7695,
+          "endMs": 7915,
+          "rpm": 272.2,
+          "shape": "upright",
+          "foot": "unknown",
+          "evidence": {
+            "channel": "depth",
+            "corroborated": false,
+            "movingCamera": true,
+            "recovered": false
+          },
+          "basis": "geometry"
+        },
+        {
+          "startMs": 7915,
+          "endMs": 8134,
+          "rpm": 273.7,
+          "shape": "upright",
+          "foot": "both",
+          "evidence": {
+            "channel": "depth",
+            "corroborated": false,
+            "movingCamera": true,
+            "recovered": false
+          },
+          "basis": "geometry"
+        },
+        {
+          "startMs": 8134,
+          "endMs": 8370,
+          "rpm": 254.6,
+          "shape": "upright",
+          "foot": "unknown",
+          "evidence": {
+            "channel": "depth",
+            "corroborated": true,
+            "movingCamera": true,
+            "recovered": false
+          },
+          "basis": "geometry"
+        },
+        {
+          "startMs": 8370,
+          "endMs": 8611,
+          "rpm": 249.4,
+          "shape": "upright",
+          "foot": "unknown",
+          "evidence": {
+            "channel": "depth",
+            "corroborated": true,
+            "movingCamera": false,
+            "recovered": false
+          },
+          "basis": "geometry"
+        },
+        {
+          "startMs": 8611,
+          "endMs": 8842,
+          "rpm": 258.9,
+          "shape": "upright",
+          "foot": "unknown",
+          "evidence": {
+            "channel": "depth",
+            "corroborated": true,
+            "movingCamera": false,
+            "recovered": false
+          },
+          "basis": "geometry"
+        },
+        {
+          "startMs": 8842,
+          "endMs": 9075,
+          "rpm": 257.5,
+          "shape": "upright",
+          "foot": "unknown",
+          "evidence": {
+            "channel": "depth",
+            "corroborated": false,
+            "movingCamera": true,
+            "recovered": false
+          },
+          "basis": "geometry"
+        },
+        {
+          "startMs": 9075,
+          "endMs": 9376,
+          "rpm": 199.2,
+          "shape": "upright",
+          "foot": "unknown",
+          "evidence": {
+            "channel": "depth",
+            "corroborated": true,
+            "movingCamera": false,
+            "recovered": false
+          },
+          "basis": "geometry"
+        }
+      ]
+    },
+    {
+      "file": "club-upright.mp4",
+      "assets": [
+        "http://127.0.0.1:5193/@vite/client",
+        "http://127.0.0.1:5193/src/main.tsx"
+      ],
+      "processed": 168,
+      "detected": 165,
+      "groups": [
+        9
+      ],
+      "windows": [
+        {
+          "label": "直立变化，胸前双手朝镜头",
+          "first": 2,
+          "last": 92,
+          "expected": 7,
+          "observed": 7,
+          "confirmed": 7,
+          "referenceRpm": 111.9,
+          "reportedRpm": 112.4,
+          "verifiedRpm": 112.4
+        },
+        {
+          "label": "回到直立，面朝镜头",
+          "first": 103,
+          "last": 129,
+          "expected": 2,
+          "observed": 1,
+          "confirmed": 1,
+          "referenceRpm": 110.7,
+          "reportedRpm": 108.5,
+          "verifiedRpm": 108.5
+        }
+      ],
+      "negativeHits": 0,
+      "turns": [
+        {
+          "startMs": 125,
+          "endMs": 585,
+          "rpm": 130.5,
+          "shape": "upright",
+          "foot": "unknown",
+          "evidence": {
+            "channel": "leg",
+            "corroborated": true,
+            "movingCamera": false,
+            "recovered": false
+          },
+          "basis": "geometry"
+        },
+        {
+          "startMs": 585,
+          "endMs": 1091,
+          "rpm": 118.6,
+          "shape": "upright",
+          "foot": "unknown",
+          "evidence": {
+            "channel": "leg",
+            "corroborated": true,
+            "movingCamera": false,
+            "recovered": false
+          },
+          "basis": "geometry"
+        },
+        {
+          "startMs": 1091,
+          "endMs": 1600,
+          "rpm": 117.8,
+          "shape": "upright",
+          "foot": "right",
+          "evidence": {
+            "channel": "leg",
+            "corroborated": true,
+            "movingCamera": false,
+            "recovered": false
+          },
+          "basis": "geometry"
+        },
+        {
+          "startMs": 1600,
+          "endMs": 2169,
+          "rpm": 105.6,
+          "shape": "upright",
+          "foot": "right",
+          "evidence": {
+            "channel": "leg",
+            "corroborated": true,
+            "movingCamera": false,
+            "recovered": false
+          },
+          "basis": "geometry"
+        },
+        {
+          "startMs": 2169,
+          "endMs": 2693,
+          "rpm": 114.4,
+          "shape": "upright",
+          "foot": "unknown",
+          "evidence": {
+            "channel": "leg",
+            "corroborated": true,
+            "movingCamera": false,
+            "recovered": false
+          },
+          "basis": "geometry"
+        },
+        {
+          "startMs": 2693,
+          "endMs": 3273,
+          "rpm": 103.5,
+          "shape": "upright",
+          "foot": "right",
+          "evidence": {
+            "channel": "leg",
+            "corroborated": true,
+            "movingCamera": false,
+            "recovered": false
+          },
+          "basis": "geometry"
+        },
+        {
+          "startMs": 3273,
+          "endMs": 3861,
+          "rpm": 102,
+          "shape": "upright",
+          "foot": "unknown",
+          "evidence": {
+            "channel": "leg",
+            "corroborated": true,
+            "movingCamera": false,
+            "recovered": false
+          },
+          "basis": "geometry"
+        },
+        {
+          "startMs": 3861,
+          "endMs": 4515,
+          "rpm": 91.8,
+          "shape": "upright",
+          "foot": "right",
+          "evidence": {
+            "channel": "leg",
+            "corroborated": true,
+            "movingCamera": false,
+            "recovered": false
+          },
+          "basis": "geometry"
+        },
+        {
+          "startMs": 4515,
+          "endMs": 5068,
+          "rpm": 108.6,
+          "shape": "upright",
+          "foot": "right",
+          "evidence": {
+            "channel": "leg",
+            "corroborated": true,
+            "movingCamera": false,
+            "recovered": false
+          },
+          "basis": "geometry"
+        }
+      ]
+    },
+    {
+      "file": "club-sit.mp4",
+      "assets": [
+        "http://127.0.0.1:5193/@vite/client",
+        "http://127.0.0.1:5193/src/main.tsx"
+      ],
+      "processed": 185,
+      "detected": 156,
+      "groups": [
+        7
+      ],
+      "windows": [
+        {
+          "label": "低位蹲转，正面近端",
+          "first": 66,
+          "last": 167,
+          "expected": 6,
+          "observed": 4,
+          "confirmed": 4,
+          "referenceRpm": 85.5,
+          "reportedRpm": 91.6,
+          "verifiedRpm": 91.6
+        }
+      ],
+      "negativeHits": 0,
+      "turns": [
+        {
+          "startMs": 947,
+          "endMs": 1671,
+          "rpm": 82.8,
+          "shape": "unknown",
+          "foot": "right",
+          "evidence": {
+            "channel": "depth",
+            "corroborated": true,
+            "movingCamera": false,
+            "recovered": true
+          },
+          "basis": "unknown"
+        },
+        {
+          "startMs": 1671,
+          "endMs": 2206,
+          "rpm": 112.2,
+          "shape": "unknown",
+          "foot": "unknown",
+          "evidence": {
+            "channel": "depth",
+            "corroborated": true,
+            "movingCamera": false,
+            "recovered": false
+          },
+          "basis": "unknown"
+        },
+        {
+          "startMs": 2206,
+          "endMs": 2730,
+          "rpm": 114.5,
+          "shape": "sit",
+          "foot": "unknown",
+          "evidence": {
+            "channel": "depth",
+            "corroborated": true,
+            "movingCamera": false,
+            "recovered": true
+          },
+          "basis": "geometry"
+        },
+        {
+          "startMs": 2730,
+          "endMs": 3288,
+          "rpm": 107.5,
+          "shape": "sit",
+          "foot": "unknown",
+          "evidence": {
+            "channel": "depth",
+            "corroborated": true,
+            "movingCamera": false,
+            "recovered": true
+          },
+          "basis": "geometry"
+        },
+        {
+          "startMs": 3288,
+          "endMs": 3933,
+          "rpm": 93,
+          "shape": "sit",
+          "foot": "unknown",
+          "evidence": {
+            "channel": "depth",
+            "corroborated": true,
+            "movingCamera": false,
+            "recovered": true
+          },
+          "basis": "geometry"
+        },
+        {
+          "startMs": 3933,
+          "endMs": 4596,
+          "rpm": 90.5,
+          "shape": "sit",
+          "foot": "unknown",
+          "evidence": {
+            "channel": "depth",
+            "corroborated": true,
+            "movingCamera": false,
+            "recovered": true
+          },
+          "basis": "geometry"
+        },
+        {
+          "startMs": 4596,
+          "endMs": 5350,
+          "rpm": 79.6,
+          "shape": "sit",
+          "foot": "unknown",
+          "evidence": {
+            "channel": "depth",
+            "corroborated": true,
+            "movingCamera": false,
+            "recovered": true
+          },
+          "basis": "geometry"
+        }
+      ]
+    },
+    {
+      "file": "club-camel.mp4",
+      "assets": [
+        "http://127.0.0.1:5193/@vite/client",
+        "http://127.0.0.1:5193/src/main.tsx"
+      ],
+      "processed": 257,
+      "detected": 198,
+      "groups": [
+        8
+      ],
+      "windows": [
+        {
+          "label": "跳接后燕式保持，头向右、腿向左",
+          "first": 80,
+          "last": 181,
+          "expected": 4,
+          "observed": 4,
+          "confirmed": 4,
+          "referenceRpm": 57,
+          "reportedRpm": 55.3,
+          "verifiedRpm": 55.3
+        }
+      ],
+      "negativeHits": 0,
+      "turns": [
+        {
+          "startMs": 2792,
+          "endMs": 3547,
+          "rpm": 79.5,
+          "shape": "unknown",
+          "foot": "left",
+          "evidence": {
+            "channel": "depth",
+            "corroborated": true,
+            "movingCamera": false,
+            "recovered": true
+          },
+          "basis": "unknown"
+        },
+        {
+          "startMs": 3547,
+          "endMs": 4557,
+          "rpm": 59.4,
+          "shape": "camel",
+          "foot": "unknown",
+          "evidence": {
+            "channel": "depth",
+            "corroborated": true,
+            "movingCamera": false,
+            "recovered": true
+          },
+          "basis": "geometry"
+        },
+        {
+          "startMs": 4557,
+          "endMs": 5593,
+          "rpm": 57.9,
+          "shape": "unknown",
+          "foot": "unknown",
+          "evidence": {
+            "channel": "depth",
+            "corroborated": true,
+            "movingCamera": false,
+            "recovered": true
+          },
+          "basis": "unknown"
+        },
+        {
+          "startMs": 5593,
+          "endMs": 6656,
+          "rpm": 56.5,
+          "shape": "camel",
+          "foot": "unknown",
+          "evidence": {
+            "channel": "depth",
+            "corroborated": true,
+            "movingCamera": false,
+            "recovered": true
+          },
+          "basis": "geometry"
+        },
+        {
+          "startMs": 6656,
+          "endMs": 7884,
+          "rpm": 48.8,
+          "shape": "camel",
+          "foot": "unknown",
+          "evidence": {
+            "channel": "depth",
+            "corroborated": true,
+            "movingCamera": false,
+            "recovered": true
+          },
+          "basis": "geometry"
+        },
+        {
+          "startMs": 7884,
+          "endMs": 8749,
+          "rpm": 69.4,
+          "shape": "camel",
+          "foot": "left",
+          "evidence": {
+            "channel": "depth",
+            "corroborated": true,
+            "movingCamera": false,
+            "recovered": true
+          },
+          "basis": "geometry"
+        },
+        {
+          "startMs": 8749,
+          "endMs": 9441,
+          "rpm": 86.7,
+          "shape": "upright",
+          "foot": "left",
+          "evidence": {
+            "channel": "depth",
+            "corroborated": true,
+            "movingCamera": false,
+            "recovered": false
+          },
+          "basis": "geometry"
+        },
+        {
+          "startMs": 9441,
+          "endMs": 10220,
+          "rpm": 77,
+          "shape": "upright",
+          "foot": "left",
+          "evidence": {
+            "channel": "depth",
+            "corroborated": true,
+            "movingCamera": false,
+            "recovered": false
+          },
+          "basis": "vote"
+        }
+      ]
+    },
+    {
+      "file": "sit.webm",
+      "assets": [
+        "http://127.0.0.1:5193/@vite/client",
+        "http://127.0.0.1:5193/src/main.tsx"
+      ],
+      "processed": 195,
+      "detected": 192,
+      "groups": [
+        4,
+        10
+      ],
+      "windows": [
+        {
+          "label": "低位延伸，伸手向左",
+          "first": 0,
+          "last": 46,
+          "expected": 3,
+          "observed": 3,
+          "confirmed": 3,
+          "referenceRpm": 117.3,
+          "reportedRpm": 114.9,
+          "verifiedRpm": 114.9
+        },
+        {
+          "label": "交叉蹲转，胸前朝镜头",
+          "first": 73,
+          "last": 172,
+          "expected": 9,
+          "observed": 9,
+          "confirmed": 9,
+          "referenceRpm": 163.5,
+          "reportedRpm": 159.7,
+          "verifiedRpm": 159.7
+        }
+      ],
+      "negativeHits": 0,
+      "turns": [
+        {
+          "startMs": 30,
+          "endMs": 549,
+          "rpm": 115.6,
+          "shape": "sit",
+          "foot": "unknown",
+          "evidence": {
+            "channel": "head",
+            "corroborated": true,
+            "movingCamera": true,
+            "recovered": false
+          },
+          "basis": "geometry"
+        },
+        {
+          "startMs": 549,
+          "endMs": 1092,
+          "rpm": 110.6,
+          "shape": "sit",
+          "foot": "unknown",
+          "evidence": {
+            "channel": "head",
+            "corroborated": true,
+            "movingCamera": true,
+            "recovered": false
+          },
+          "basis": "geometry"
+        },
+        {
+          "startMs": 1092,
+          "endMs": 1596,
+          "rpm": 119.1,
+          "shape": "sit",
+          "foot": "unknown",
+          "evidence": {
+            "channel": "head",
+            "corroborated": true,
+            "movingCamera": false,
+            "recovered": false
+          },
+          "basis": "geometry"
+        },
+        {
+          "startMs": 1596,
+          "endMs": 2056,
+          "rpm": 130.5,
+          "shape": "unknown",
+          "foot": "unknown",
+          "evidence": {
+            "channel": "head",
+            "corroborated": true,
+            "movingCamera": false,
+            "recovered": true
+          },
+          "basis": "unknown"
+        },
+        {
+          "startMs": 2068,
+          "endMs": 2530,
+          "rpm": 129.9,
+          "shape": "sit",
+          "foot": "unknown",
+          "evidence": {
+            "channel": "shoulders",
+            "corroborated": true,
+            "movingCamera": false,
+            "recovered": true
+          },
+          "basis": "geometry"
+        },
+        {
+          "startMs": 2530,
+          "endMs": 2889,
+          "rpm": 166.8,
+          "shape": "sit",
+          "foot": "unknown",
+          "evidence": {
+            "channel": "shoulders",
+            "corroborated": true,
+            "movingCamera": true,
+            "recovered": false
+          },
+          "basis": "geometry"
+        },
+        {
+          "startMs": 2889,
+          "endMs": 3235,
+          "rpm": 173.7,
+          "shape": "sit",
+          "foot": "left",
+          "evidence": {
+            "channel": "shoulders",
+            "corroborated": true,
+            "movingCamera": true,
+            "recovered": false
+          },
+          "basis": "geometry"
+        },
+        {
+          "startMs": 3235,
+          "endMs": 3569,
+          "rpm": 179.7,
+          "shape": "sit",
+          "foot": "left",
+          "evidence": {
+            "channel": "shoulders",
+            "corroborated": true,
+            "movingCamera": true,
+            "recovered": false
+          },
+          "basis": "geometry"
+        },
+        {
+          "startMs": 3569,
+          "endMs": 3925,
+          "rpm": 168.3,
+          "shape": "sit",
+          "foot": "left",
+          "evidence": {
+            "channel": "shoulders",
+            "corroborated": true,
+            "movingCamera": true,
+            "recovered": false
+          },
+          "basis": "geometry"
+        },
+        {
+          "startMs": 3925,
+          "endMs": 4274,
+          "rpm": 171.8,
+          "shape": "sit",
+          "foot": "unknown",
+          "evidence": {
+            "channel": "shoulders",
+            "corroborated": true,
+            "movingCamera": true,
+            "recovered": false
+          },
+          "basis": "geometry"
+        },
+        {
+          "startMs": 4274,
+          "endMs": 4637,
+          "rpm": 165.5,
+          "shape": "sit",
+          "foot": "left",
+          "evidence": {
+            "channel": "shoulders",
+            "corroborated": true,
+            "movingCamera": false,
+            "recovered": false
+          },
+          "basis": "geometry"
+        },
+        {
+          "startMs": 4637,
+          "endMs": 5015,
+          "rpm": 158.8,
+          "shape": "sit",
+          "foot": "unknown",
+          "evidence": {
+            "channel": "shoulders",
+            "corroborated": true,
+            "movingCamera": false,
+            "recovered": false
+          },
+          "basis": "vote"
+        },
+        {
+          "startMs": 5015,
+          "endMs": 5411,
+          "rpm": 151.6,
+          "shape": "sit",
+          "foot": "unknown",
+          "evidence": {
+            "channel": "shoulders",
+            "corroborated": true,
+            "movingCamera": false,
+            "recovered": false
+          },
+          "basis": "geometry"
+        },
+        {
+          "startMs": 5411,
+          "endMs": 5911,
+          "rpm": 119.8,
+          "shape": "sit",
+          "foot": "unknown",
+          "evidence": {
+            "channel": "shoulders",
+            "corroborated": true,
+            "movingCamera": true,
+            "recovered": false
+          },
+          "basis": "geometry"
+        }
+      ]
+    },
+    {
+      "file": "camel.webm",
+      "assets": [
+        "http://127.0.0.1:5193/@vite/client",
+        "http://127.0.0.1:5193/src/main.tsx"
+      ],
+      "processed": 113,
+      "detected": 109,
+      "groups": [
+        5
+      ],
+      "windows": [
+        {
+          "label": "抓足燕式，头向左、自由脚向右",
+          "first": 0,
+          "last": 111,
+          "expected": 6,
+          "observed": 5,
+          "confirmed": 5,
+          "referenceRpm": 97.2,
+          "reportedRpm": 98.5,
+          "verifiedRpm": 98.5
+        }
+      ],
+      "negativeHits": 0,
+      "turns": [
+        {
+          "startMs": 98,
+          "endMs": 668,
+          "rpm": 105.3,
+          "shape": "camel",
+          "foot": "right",
+          "evidence": {
+            "channel": "head",
+            "corroborated": true,
+            "movingCamera": false,
+            "recovered": true
+          },
+          "basis": "vote"
+        },
+        {
+          "startMs": 668,
+          "endMs": 1250,
+          "rpm": 103,
+          "shape": "camel",
+          "foot": "right",
+          "evidence": {
+            "channel": "head",
+            "corroborated": true,
+            "movingCamera": false,
+            "recovered": false
+          },
+          "basis": "geometry"
+        },
+        {
+          "startMs": 1250,
+          "endMs": 1832,
+          "rpm": 103.1,
+          "shape": "camel",
+          "foot": "unknown",
+          "evidence": {
+            "channel": "head",
+            "corroborated": true,
+            "movingCamera": false,
+            "recovered": false
+          },
+          "basis": "geometry"
+        },
+        {
+          "startMs": 1832,
+          "endMs": 2489,
+          "rpm": 91.4,
+          "shape": "camel",
+          "foot": "right",
+          "evidence": {
+            "channel": "head",
+            "corroborated": true,
+            "movingCamera": false,
+            "recovered": false
+          },
+          "basis": "geometry"
+        },
+        {
+          "startMs": 2489,
+          "endMs": 3143,
+          "rpm": 91.7,
+          "shape": "sit",
+          "foot": "unknown",
+          "evidence": {
+            "channel": "head",
+            "corroborated": true,
+            "movingCamera": false,
+            "recovered": true
+          },
+          "basis": "geometry"
+        }
+      ]
+    },
+    {
+      "file": "combo.webm",
+      "assets": [
+        "http://127.0.0.1:5193/@vite/client",
+        "http://127.0.0.1:5193/src/main.tsx"
+      ],
+      "processed": 413,
+      "detected": 389,
+      "groups": [
+        2,
+        3,
+        10,
+        4
+      ],
+      "windows": [
+        {
+          "label": "第一段，头向左、抓足向右",
+          "first": 0,
+          "last": 40,
+          "expected": 2,
+          "observed": 1,
+          "confirmed": 1,
+          "referenceRpm": 89.9,
+          "reportedRpm": 87.5,
+          "verifiedRpm": 87.5
+        },
+        {
+          "label": "第二段躬身，自由腿向右",
+          "first": 200,
+          "last": 316,
+          "expected": 9,
+          "observed": 8,
+          "confirmed": 8,
+          "referenceRpm": 139.5,
+          "reportedRpm": 138.4,
+          "verifiedRpm": 138.4
+        },
+        {
+          "label": "第二段提刀，侧面高举脚",
+          "first": 342,
+          "last": 402,
+          "expected": 5,
+          "observed": 4,
+          "confirmed": 3,
+          "referenceRpm": 149.8,
+          "reportedRpm": 152.3,
+          "verifiedRpm": 153.2
+        }
+      ],
+      "negativeHits": 0,
+      "turns": [
+        {
+          "startMs": 517,
+          "endMs": 1203,
+          "rpm": 87.5,
+          "shape": "camel",
+          "foot": "unknown",
+          "evidence": {
+            "channel": "depth",
+            "corroborated": true,
+            "movingCamera": true,
+            "recovered": true
+          },
+          "basis": "geometry"
+        },
+        {
+          "startMs": 1203,
+          "endMs": 1762,
+          "rpm": 107.3,
+          "shape": "unknown",
+          "foot": "unknown",
+          "evidence": {
+            "channel": "depth",
+            "corroborated": true,
+            "movingCamera": false,
+            "recovered": false
+          },
+          "basis": "unknown"
+        },
+        {
+          "startMs": 5405,
+          "endMs": 5839,
+          "rpm": 138.2,
+          "shape": "unknown",
+          "foot": "left",
+          "evidence": {
+            "channel": "leg",
+            "corroborated": true,
+            "movingCamera": true,
+            "recovered": true
+          },
+          "basis": "unknown"
+        },
+        {
+          "startMs": 5839,
+          "endMs": 6301,
+          "rpm": 129.9,
+          "shape": "upright",
+          "foot": "unknown",
+          "evidence": {
+            "channel": "leg",
+            "corroborated": true,
+            "movingCamera": true,
+            "recovered": false
+          },
+          "basis": "geometry"
+        },
+        {
+          "startMs": 6301,
+          "endMs": 6740,
+          "rpm": 136.7,
+          "shape": "unknown",
+          "foot": "unknown",
+          "evidence": {
+            "channel": "leg",
+            "corroborated": true,
+            "movingCamera": true,
+            "recovered": true
+          },
+          "basis": "unknown"
+        },
+        {
+          "startMs": 6992,
+          "endMs": 7445,
+          "rpm": 132.3,
+          "shape": "unknown",
+          "foot": "unknown",
+          "evidence": {
+            "channel": "head",
+            "corroborated": true,
+            "movingCamera": false,
+            "recovered": true
+          },
+          "basis": "unknown"
+        },
+        {
+          "startMs": 7445,
+          "endMs": 7913,
+          "rpm": 128.2,
+          "shape": "unknown",
+          "foot": "left",
+          "evidence": {
+            "channel": "head",
+            "corroborated": true,
+            "movingCamera": false,
+            "recovered": false
+          },
+          "basis": "unknown"
+        },
+        {
+          "startMs": 7913,
+          "endMs": 8362,
+          "rpm": 133.9,
+          "shape": "unknown",
+          "foot": "left",
+          "evidence": {
+            "channel": "head",
+            "corroborated": true,
+            "movingCamera": false,
+            "recovered": false
+          },
+          "basis": "unknown"
+        },
+        {
+          "startMs": 8362,
+          "endMs": 8799,
+          "rpm": 137.1,
+          "shape": "unknown",
+          "foot": "left",
+          "evidence": {
+            "channel": "head",
+            "corroborated": true,
+            "movingCamera": false,
+            "recovered": false
+          },
+          "basis": "unknown"
+        },
+        {
+          "startMs": 8799,
+          "endMs": 9229,
+          "rpm": 139.6,
+          "shape": "unknown",
+          "foot": "unknown",
+          "evidence": {
+            "channel": "head",
+            "corroborated": true,
+            "movingCamera": false,
+            "recovered": false
+          },
+          "basis": "unknown"
+        },
+        {
+          "startMs": 9229,
+          "endMs": 9621,
+          "rpm": 152.9,
+          "shape": "unknown",
+          "foot": "unknown",
+          "evidence": {
+            "channel": "head",
+            "corroborated": true,
+            "movingCamera": false,
+            "recovered": true
+          },
+          "basis": "unknown"
+        },
+        {
+          "startMs": 9621,
+          "endMs": 10027,
+          "rpm": 148,
+          "shape": "layback",
+          "foot": "unknown",
+          "evidence": {
+            "channel": "head",
+            "corroborated": true,
+            "movingCamera": false,
+            "recovered": true
+          },
+          "basis": "geometry"
+        },
+        {
+          "startMs": 10027,
+          "endMs": 10461,
+          "rpm": 138.1,
+          "shape": "layback",
+          "foot": "unknown",
+          "evidence": {
+            "channel": "head",
+            "corroborated": true,
+            "movingCamera": false,
+            "recovered": true
+          },
+          "basis": "geometry"
+        },
+        {
+          "startMs": 10461,
+          "endMs": 10977,
+          "rpm": 116.4,
+          "shape": "unknown",
+          "foot": "left",
+          "evidence": {
+            "channel": "head",
+            "corroborated": true,
+            "movingCamera": false,
+            "recovered": false
+          },
+          "basis": "unknown"
+        },
+        {
+          "startMs": 10977,
+          "endMs": 11506,
+          "rpm": 113.4,
+          "shape": "unknown",
+          "foot": "unknown",
+          "evidence": {
+            "channel": "head",
+            "corroborated": true,
+            "movingCamera": false,
+            "recovered": true
+          },
+          "basis": "unknown"
+        },
+        {
+          "startMs": 11783,
+          "endMs": 12135,
+          "rpm": 170.3,
+          "shape": "unknown",
+          "foot": "unknown",
+          "evidence": {
+            "channel": "depth",
+            "corroborated": true,
+            "movingCamera": false,
+            "recovered": false
+          },
+          "basis": "unknown"
+        },
+        {
+          "startMs": 12135,
+          "endMs": 12525,
+          "rpm": 153.9,
+          "shape": "camel",
+          "foot": "unknown",
+          "evidence": {
+            "channel": "depth",
+            "corroborated": true,
+            "movingCamera": false,
+            "recovered": true
+          },
+          "basis": "geometry"
+        },
+        {
+          "startMs": 12525,
+          "endMs": 12958,
+          "rpm": 138.7,
+          "shape": "unknown",
+          "foot": "unknown",
+          "evidence": {
+            "channel": "depth",
+            "corroborated": true,
+            "movingCamera": false,
+            "recovered": true
+          },
+          "basis": "unknown"
+        },
+        {
+          "startMs": 12958,
+          "endMs": 13359,
+          "rpm": 149.4,
+          "shape": "camel",
+          "foot": "unknown",
+          "evidence": {
+            "channel": "depth",
+            "corroborated": false,
+            "movingCamera": false,
+            "recovered": true
+          },
+          "basis": "geometry"
+        }
+      ]
+    }
+  ]
+}

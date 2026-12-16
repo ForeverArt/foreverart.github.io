@@ -1,6 +1,8 @@
 import { BlobSource, CanvasSink, EncodedPacketSink, Input, MP4, QTFF, WEBM } from 'mediabunny'
 import { indexFrames, motionTime, seekTime } from '@spin/features/videoTime'
-import { observe, TurnDetector, type Turn } from '@spin/features/turns'
+import { observe, type Turn } from '@spin/features/turns'
+import { makeSampler } from '@spin/features/visualPeriod'
+import { SpinEngine } from '@spin/pipeline/spinEngine'
 import { MediaPipePoseProvider } from '@spin/lib/mediapipePoseProvider'
 
 export async function openVideo(blob: Blob, signal: AbortSignal) {
@@ -98,7 +100,8 @@ async function* frames({ clip, first, last, url, signal }: AnalysisOptions) {
 
 export async function analyzeFrames(options: AnalysisOptions) {
   const { clip, first, stretch, signal, progress } = options
-  const detector = new TurnDetector()
+  const detector = new SpinEngine()
+  const sample = makeSampler()
   const provider = new MediaPipePoseProvider({ smoothLandmarks: false })
   const turns: Turn[] = []
   let processed = 0, detected = 0
@@ -109,10 +112,11 @@ export async function analyzeFrames(options: AnalysisOptions) {
       const t = motionTime(timestamp, clip.times[first], stretch) * 1000
       const pose = await provider.detect(canvas, {t})
       signal.throwIfAborted()
-      const observation = observe(pose?.landmarks ?? null, canvas.width / canvas.height)
+      const aspect = canvas.width/canvas.height
+      const points = pose?.landmarks ?? null
+      const observation = observe(points,aspect)
       if (observation) detected++
-      const turn = detector.push(t, observation)
-      if (turn) turns.push(turn)
+      turns.push(...detector.push(t,points,aspect,sample(canvas,aspect),observation))
       progress(++processed)
     }
     if (!processed) throw new Error('无法解码选区内的视频帧。')

@@ -13,8 +13,12 @@ export function Viewfinder({ w, prefs, change }: { w: Workout; prefs: Preference
   const idle = phase === 'idle'
   const demo = phase === 'demo'
   const flip = camera.state.facingMode === 'user'
-  const hint = w.resting ? `组间休息 ${w.resting} 秒` : !live.torso ? '未识别肩髋' : !live.feet ? '双踝不可见' : live.undersampled || (live.fps > 0 && live.fps < 6) ? '采样不足'
-    : phase === 'ready' ? '已就位' : !current ? '等待完整旋转' : w.group.tip ?? w.group.phase
+  const requiredFps = Math.ceil(Math.max(prefs.limits.minRPM,w.visualRpm??0,current?.rpm??0)/10)
+  const waiting = w.group.current.length>w.confirmed ? '圈数待核' : '等待完整旋转'
+  const hint = w.resting ? `组间休息 ${w.resting} 秒` : !live.torso ? '未识别肩髋'
+    : live.fps>0 && live.fps<requiredFps ? `采样不足 · 需 ${requiredFps} FPS`
+    : live.undersampled ? '采样不足' : !live.feet ? '双踝不可见'
+    : phase === 'ready' ? '已就位' : !current ? waiting : w.group.tip ?? w.group.phase
   const status = idle ? '相机未开启' : demo ? '模拟演示' : phase === 'opening' ? '正在准备' : phase === 'ready' ? '相机预览'
     : phase === 'running' ? w.recorder.isRecording ? '录像中' : '训练中' : phase === 'countdown' ? '倒计时' : '训练结束'
   useEffect(() => {
@@ -61,7 +65,7 @@ export function Viewfinder({ w, prefs, change }: { w: Workout; prefs: Preference
     {!w.fast && (phase === 'ready' || phase === 'running') && <span className="st-hint" role="status">{hint}</span>}
     <div className="st-row st-view-bottom">
       {idle || phase === 'ready' ? <button onClick={w.flip} title="切换前后镜头" className="st-camera"><SwitchCamera size={19}/>{flip ? '前置镜头' : '后置镜头'}</button>
-        : <span className="st-counter">{w.active && (w.fast ? `剩余 ${clock(w.limit - elapsed)}` : `${w.group.current.length} 圈 · ${current?.rpm.toFixed() ?? '–'} RPM`)}</span>}
+        : <span className="st-counter">{w.active && (w.fast ? `剩余 ${clock(w.limit - elapsed)}` : `${w.confirmed} 圈 · ${current?.rpm.toFixed() ?? '–'} RPM`)}</span>}
       <div className="st-tools">
         {!w.fast && camera.state.isReady && <button title="姿态骨架" aria-label="姿态骨架" aria-pressed={prefs.skeleton} onClick={() => change({ skeleton: !prefs.skeleton })}><ScanLine/></button>}
         <button title="构图网格" aria-label="构图网格" aria-pressed={prefs.grid} onClick={() => change({ grid: !prefs.grid })}><Grid3X3/></button>

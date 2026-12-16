@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import { Check, ChevronRight, Headphones, Pencil, Plus, RotateCcw, RotateCw, Trash2, UserRound, Users, Volume2 } from 'lucide-react'
 import type { RosterState } from '@spin/hooks/useRoster'
 import type { Preferences } from '@spin/hooks/useWorkout'
-import { actions, expectedFoot, feet, focuses, splitAttempts, voiceModes, type AudioOptions, type Plan } from '@spin/rules/training'
+import { actions, expectedFoot, feet, focuses, longestVerified, splitAttempts, voiceModes, type AudioOptions, type Plan } from '@spin/rules/training'
 import { speechService } from '@spin/lib/speechService'
 import { turnTone, unlockAudio } from '@spin/lib/beepService'
 
@@ -18,7 +18,7 @@ export function People({ roster, close }: {roster:RosterState; close:()=>void}) 
     const recent = roster.readHistory(person.id)[0]
     if (!recent) return '暂无训练记录'
     const groups = splitAttempts(recent.turns)
-    const count = Math.max(0,...groups.map(g=>g.length))
+    const count = longestVerified(recent.turns)
     return `最近 · ${recent.plan?actions[recent.plan.action]:'未分类'} · ${groups.length} 组 · 最佳 ${count} 圈`
   }) : [],[roster.coach,roster.people])
   return <div className="st-training">

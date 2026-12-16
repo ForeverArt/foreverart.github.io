@@ -33,6 +33,18 @@ export type Annotation = { shape?: Shape; foot?: Foot }
 export type AnnotatedTurn = Turn & { correction?: Annotation }
 export const shapeOf = (t: AnnotatedTurn): Shape => t.correction?.shape ?? t.form?.shape ?? 'unknown'
 export const footOf = (t: AnnotatedTurn): Foot => t.correction?.foot ?? t.form?.foot ?? 'unknown'
+export const verified = (t:Turn) => !t.evidence || t.evidence.corroborated
+export const channelNames = { shoulders:'肩髋', head:'头髋', leg:'腿部', depth:'肩部深度' }
+
+export function longestVerified(turns: Turn[]) {
+  let best=0, count=0
+  for (const [i,t] of turns.entries()) {
+    if (turns[i-1]?.end!==t.start) count=0
+    count = verified(t) ? count+1 : 0
+    best = Math.max(count,best)
+  }
+  return best
+}
 
 export function expectedFoot(plan: Plan): Foot {
   const forward = plan.direction === 'ccw' ? 'left' : 'right'
@@ -44,7 +56,8 @@ export function expectedFoot(plan: Plan): Foot {
 
 export function actionName(t: Turn, direction: Direction) {
   const foot = footOf(t), shape = shapeOf(t)
-  if (foot === 'unknown' || shape === 'unknown') return '待确认'
+  if (shape === 'unknown') return '待确认'
+  if (foot === 'unknown') return `${positions[shape]} · 脚未定`
   if (foot === 'both') return `双脚${positions[shape]}`
   const front = (foot === 'left') === (direction === 'ccw')
   return (front ? '正' : '反') + (shape === 'sit' ? '蹲转' : positions[shape])
@@ -65,13 +78,14 @@ export function observedAction(t: Turn, direction: Direction): Action | null {
 export function bestHold(turns: Turn[], action:Action, direction:Direction) {
   let best = 0, run = 0
   for (const t of turns) {
-    run = observedAction(t,direction) === action ? run+1 : 0
+    run = verified(t) && observedAction(t,direction) === action ? run+1 : 0
     best = Math.max(best,run)
   }
   return best
 }
 
 export function onTarget(t: Turn, plan: Plan) {
+  if (!verified(t)) return false
   const shape = shapeOf(t), foot = expectedFoot(plan)
   if (foot !== 'unknown' && footOf(t) !== foot) return false
   switch (plan.action) {
@@ -95,6 +109,7 @@ export function splitAttempts<T extends Turn>(turns: T[]) {
 }
 
 export function transition(a: Turn, b: Turn) {
+  if (!verified(a) || !verified(b)) return {foot:false,shape:false}
   const from = footOf(a), to = footOf(b)
   const foot = (from === 'left' && to === 'right') || (from === 'right' && to === 'left')
   const shape = shapeOf(a) !== 'unknown' && shapeOf(b) !== 'unknown' && shapeOf(a) !== shapeOf(b)
@@ -114,7 +129,8 @@ export function phaseAt(turns: Turn[], index: number) {
 
 export function attemptResult(turns: Turn[], plan: Plan, limits: SpinThresholds) {
   let run = 0, hold = 0, valid = 0, changes = 0, switches = 0
-  const summary = summarize(turns)
+  const usable = turns.filter(verified)
+  const summary = summarize(usable)
   const events: {index:number; label:string; loss:number; duration:number}[] = []
   for (const [i,t] of turns.entries()) {
     const prev = turns[i-1]
@@ -132,22 +148,23 @@ export function attemptResult(turns: Turn[], plan: Plan, limits: SpinThresholds)
   }
   const requiredChanges = (plan.action !== 'changeFoot' && plan.action !== 'combo' || switches > 0)
     && (plan.action !== 'changeShape' && plan.action !== 'combo' || changes > 0)
-  const reached = requiredChanges && turns.length >= plan.goal && hold >= plan.hold && (summary.rpm ?? 0) >= limits.minRPM
-  const last = turns[turns.length-1]
+  const confirmed = longestVerified(turns)
+  const reached = requiredChanges && confirmed >= plan.goal && hold >= plan.hold && (summary.rpm ?? 0) >= limits.minRPM
+  const last = usable[usable.length-1]
   const decay = last && summary.peak ? Math.round(100 * (1-last.rpm / summary.peak)) : null
-  return { ...summary, hold, valid, switches, changes, events, reached, decay }
+  return { ...summary, hold, valid, switches, changes, events, reached, decay, confirmed, usable: usable.length }
 }
 
 function technique(t: Turn, plan: Plan, limits: SpinThresholds) {
   const f = t.form, shape = shapeOf(t), foot = footOf(t)
   const expected = expectedFoot(plan)
   const position = plan.focus === 'all' || plan.focus === 'position'
-  if (position && f && foot !== 'unknown') {
+  if (position && f && foot !== 'unknown' && f.basis!=='geometry' && shape!=='unknown') {
     if (expected !== 'unknown' && foot !== expected) return `核对支撑脚，目标${feet[expected]}`
     if ((plan.action === 'sit' || plan.action === 'backSit') && f.depth !== null && f.depth > 0.12) return '支撑侧髋偏高'
     if ((plan.action === 'camel' || plan.action === 'backCamel') && f.height !== null && f.height < -0.04) return '自由膝低于髋部'
     if (plan.action === 'scratch' && f.arms !== null && f.arms > 0.9) return '双手离躯干较远'
-    if (shape !== 'unknown' && !onTarget(t,plan)) return `当前${positions[shape]}，核对目标姿态`
+    if (!onTarget(t,plan)) return `当前${positions[shape]}，核对目标姿态`
   }
   if (plan.focus === 'all' || plan.focus === 'axis') {
     if (foot !== 'unknown' && t.drift !== null && t.drift > limits.maxDrift) return `${feet[foot]}横移较大`
@@ -160,6 +177,7 @@ function technique(t: Turn, plan: Plan, limits: SpinThresholds) {
 export function technicalCue(turns: Turn[], plan: Plan, limits: SpinThresholds) {
   if (turns.length < 3 || plan.focus === 'turns') return null
   const [a,b,c] = turns.slice(-3)
+  if ([a,b,c].some(t=>!verified(t) || t.evidence?.recovered)) return null
   if (a.end !== b.start || b.end !== c.start || [a,b].some(t => shapeOf(t) !== shapeOf(c) || footOf(t) !== footOf(c))) return null
   const opening = c.form?.arms != null && a.form?.arms != null && c.form.arms - a.form.arms > 0.15
   if (opening && c.rpm < b.rpm) return null
@@ -173,8 +191,9 @@ export function technicalCue(turns: Turn[], plan: Plan, limits: SpinThresholds) 
 
 export function turnDetail(turns: Turn[], index: number, plan: Plan, limits: SpinThresholds) {
   const t = turns[index], prev = turns[index-1], f = t.form
+  if (!verified(t)) return `第${index+1}圈，单一信号，需核对录像`
   const parts = [`第${index+1}圈，${phaseAt(turns,index)}，${actionName(t,plan.direction)}，每分钟${Math.round(t.rpm)}转`]
-  if (prev) {
+  if (prev && verified(prev)) {
     const delta = Math.round((t.rpm/prev.rpm-1)*100)
     if (Math.abs(delta) >= 5) parts.push(`较上一圈${delta > 0 ? '加快' : '减慢'}百分之${Math.abs(delta)}`)
     if (f?.arms != null && prev.form?.arms != null && prev.form.arms-f.arms > 0.15) parts.push('双腕靠近肩部')
@@ -182,7 +201,7 @@ export function turnDetail(turns: Turn[], index: number, plan: Plan, limits: Spi
   if (f?.knee != null && (shapeOf(t) === 'sit' || ['sit','backSit'].includes(plan.action))) parts.push(`支撑膝夹角约${Math.round(f.knee)}度`)
   if (t.wobble !== null && ['upright','scratch'].includes(shapeOf(t))) parts.push(`躯干晃动${t.wobble.toFixed(1)}度`)
   if (f?.height != null && (shapeOf(t) === 'camel' || ['camel','backCamel'].includes(plan.action))) parts.push(`自由膝${f.height > 0 ? '高于' : '低于'}髋部约${Math.round(Math.abs(f.height)*100)}%躯干长`)
-  if (t.drift !== null) parts.push(`${feet[footOf(t)]}横移约为躯干长的百分之${Math.round(t.drift*100)}`)
+  if (t.drift !== null && footOf(t)!=='unknown') parts.push(`${feet[footOf(t)]}横移约为躯干长的百分之${Math.round(t.drift*100)}`)
   const tip = technicalCue(turns.slice(0,index+1),plan,limits)
   if (tip) parts.push(tip)
   return parts.join('。')
@@ -191,7 +210,8 @@ export function turnDetail(turns: Turn[], index: number, plan: Plan, limits: Spi
 export function recap(turns: Turn[], plan: Plan, limits: SpinThresholds, detailed = false) {
   const r = attemptResult(turns,plan,limits)
   if (!turns.length) return '未确认完整圈'
-  const parts = [`连续${turns.length}圈，平均每分钟${Math.round(r.rpm!)}转`]
+  if (!r.usable) return '本组只有待核圈'
+  const parts = [r.confirmed===turns.length ? `连续${turns.length}圈，平均每分钟${Math.round(r.rpm!)}转` : `检测${turns.length}圈，连续确认${r.confirmed}圈`]
   if (plan.action !== 'auto') parts.push(`目标姿态最长${r.hold}圈`)
   if (r.reached) parts.push('达到目标')
   if (detailed) {

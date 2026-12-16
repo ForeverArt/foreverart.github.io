@@ -10,6 +10,12 @@ export interface Turn {
   wobble: number | null
   drift: number | null
   form?: Form
+  evidence?: {
+    channel: 'shoulders' | 'head' | 'leg' | 'depth'
+    corroborated: boolean
+    movingCamera: boolean
+    recovered: boolean
+  }
 }
 
 export function manualRPM(start: number | null, end: number | null, count: number) {
@@ -22,19 +28,20 @@ const ankles = [L.LEFT_ANKLE, L.RIGHT_ANKLE]
 const visible = (p?: PoseLandmark) => !!p && p.x >= 0 && p.x <= 1 && p.y >= 0 && p.y <= 1 && (p.visibility ?? 1) >= 0.5
 
 export function observe(landmarks: PoseLandmark[] | null, aspect: number) {
-  if (!landmarks || !torso.every(id => visible(landmarks[id]))) return null
+  if (!landmarks || !Number.isFinite(aspect) || aspect<=0 || !torso.every(id => visible(landmarks[id]))) return null
   // MediaPipe x and z are in image widths, y is in image heights.
-  const frame = landmarks.map(p => ({ ...p, x: p.x * aspect, z: Number.isFinite(p.z) ? p.z! * aspect : undefined }))
+  const frame = landmarks.map(p => ({ ...p, x: p.x * aspect, z: Number.isFinite(p.z) ? p.z! * aspect : undefined, visibility:visible(p) ? p.visibility : 0 }))
   const length = torsoSize(frame)
   if (!length || length < 0.07) return null
   return {
     signal: (frame[L.LEFT_SHOULDER].x - frame[L.RIGHT_SHOULDER].x) / length,
     tilt: computeSpineTilt3D(frame),
-    feet: ankles.every(id => visible(landmarks[id])) ? frame.map((p,i) => visible(landmarks[i]) ? p : {...p, visibility:0}) : null,
+    feet: ankles.every(id => visible(landmarks[id])) ? frame : null,
+    body: frame,
   }
 }
 
-type Observation = ReturnType<typeof observe>
+export type Observation = ReturnType<typeof observe>
 type Sample = NonNullable<Observation> & { t: number }
 const GATE = 0.16
 const MAX_GAP = 250
@@ -42,9 +49,9 @@ const MAX_GAP = 250
 function measure(samples: Sample[], start: number, end: number): Turn {
   const minValid = Math.max(5, Math.ceil(samples.length * 0.75))
   const angles = samples.flatMap(s => s.tilt === null ? [] : [s.tilt])
-  const feet = samples.flatMap(s => s.feet ? [s.feet] : [])
+  const body = samples.flatMap(s => s.body ? [s.body] : [])
   const tilt = angles.length >= minValid ? computeTiltStats(angles) : null
-  const geometry = feet.length >= minValid ? measureForm(feet, tilt?.baselineTilt ?? null) : null
+  const geometry = body.length >= minValid ? measureForm(body, tilt?.baselineTilt ?? null) : null
   return {
     start, end, rpm: 60000 / (end - start),
     wobble: tilt?.tiltWobble ?? null,

@@ -1,0 +1,96 @@
+{
+  "protocol": "spin-video-v1",
+  "sources": {
+    "practice": {
+      "url": "https://archive.org/details/Scratch_Spin",
+      "media": "https://archive.org/download/Scratch_Spin/ScratchSpin_512kb.mp4",
+      "credit": "Jeff, Scratch Spin, 2006. Author retains copyright.",
+      "caption": "This took place during one of my skating practices. Enjoy.",
+      "group": "个人练习，作者未说明等级",
+      "quality": "收腿后周期明显缩短；背景有其他人、支撑脚与水瓶重叠、后半段变焦。可判周期，不作走位真值。"
+    },
+    "club": {
+      "url": "https://commons.wikimedia.org/wiki/Special:Redirect/page/76199702",
+      "media": "https://upload.wikimedia.org/wikipedia/commons/9/97/Early_Mornings_%26_Late_Nights-_UNL_figure_skating_club_perfects_skills_on_the_ice.webm",
+      "originalSHA256": "f8d45c0cafa44505ca8e8572b6a210392c3659c227296a2b0f58323046ce4192",
+      "credit": "Daily Nebraskan, Early Mornings & Late Nights, CC BY 3.0 https://creativecommons.org/licenses/by/3.0/ (trimmed, transcoded, muted)",
+      "caption": "UNL figure skating club practice. On-screen titles: Upright Spin, Sit Spin, Flying Camel Spin.",
+      "group": "大学社团训练，三段同源，非初学者标签",
+      "quality": "全景、人物较小；动作标题与画面相符。只标连续可辨认的稳定期，排除跳接、入转、出转和镜头切换。"
+    },
+    "sit": {
+      "url": "https://commons.wikimedia.org/wiki/Special:Redirect/page/165077700",
+      "media": "https://upload.wikimedia.org/wikipedia/commons/d/dc/Deniss_Vasiljevs_2025_Worlds_Free_Skate_sit_spin.webm",
+      "credit": "FloweringDagwood, CC BY 4.0 https://creativecommons.org/licenses/by/4.0/",
+      "caption": "Deniss Vasiljevs performs a sit spin ending in his signature 'cross behind' spin position during the men's free skate at the 2025 Figure Skating World Championships.",
+      "group": "世锦赛",
+      "quality": "两段低位姿态间有变姿，后段周期较短；屈膝和腿部重叠明显。"
+    },
+    "camel": {
+      "url": "https://commons.wikimedia.org/wiki/Special:Redirect/page/165077741",
+      "media": "https://upload.wikimedia.org/wikipedia/commons/f/fe/Jason_Brown_2025_Worlds_Short_Program_spin.webm",
+      "credit": "FloweringDagwood, CC BY 4.0 https://creativecommons.org/licenses/by/4.0/",
+      "caption": "Jason Brown performs his signature extended catch-foot camel spin during the men's short program at the 2025 Figure Skating World Championships.",
+      "group": "世锦赛",
+      "quality": "抓足姿态持续，头和自由脚可辨，后段周期略变长。片首已在旋转。"
+    },
+    "combo": {
+      "url": "https://commons.wikimedia.org/wiki/Special:Redirect/page/165077760",
+      "media": "https://upload.wikimedia.org/wikipedia/commons/7/73/Nina_Pinzarrone_2025_Worlds_Short_Program_spins.webm",
+      "credit": "FloweringDagwood, CC BY 4.0 https://creativecommons.org/licenses/by/4.0/",
+      "caption": "Nina Pinzarrone performs an upright spin and then a layback spin ending in a needle spin (hyper-extended Biellmann position) during the women's short program at the 2025 Figure Skating World Championships.",
+      "group": "世锦赛",
+      "quality": "前后两段旋转被滑行和连接步分隔。第二段躬身后抬腿，形态可辨，细分难度不作标签。"
+    }
+  },
+  "clips": [
+    {
+      "file":"practice.mp4", "source":"practice", "fps":29.97, "frames":361,
+      "sha256":"7f12439cc2145aa32594a2c27dc1e18ed1e561c2bc679052bdef38752206e6a9",
+      "windows":[
+        {"label":"直立展开，自由腿向画面左侧", "marks":[54,74,94,114,135]},
+        {"label":"交叉收紧，背部横条朝镜头", "marks":[217,224,231,237,244,251,258,265,272,280]}
+      ], "negative":[[323,350]]
+    },
+    {
+      "file":"club-upright.mp4", "source":"club", "fps":23.976, "frames":168, "sourceFrames":[2560,2728],
+      "sha256":"37b6766a7bc6c5afd1404d05c5ae62b14f2ddb0d5ca2417507b46c06ee5a2adb",
+      "windows":[
+        {"label":"直立变化，胸前双手朝镜头", "marks":[2,14,26,38,51,64,78,92]},
+        {"label":"回到直立，面朝镜头", "marks":[103,116,129]}
+      ]
+    },
+    {
+      "file":"club-sit.mp4", "source":"club", "fps":23.976, "frames":185, "sourceFrames":[2760,2945],
+      "sha256":"d25ac6779b81d6c3c645954ef7140d53360bbf5696919373de5dc33af5ad8699",
+      "windows":[{"label":"低位蹲转，正面近端", "marks":[66,80,96,111,128,147,167]}]
+    },
+    {
+      "file":"club-camel.mp4", "source":"club", "fps":23.976, "frames":257, "sourceFrames":[3008,3265],
+      "sha256":"d47472f6faa1cffca804392dee3b46fc97849b0fee35f8b13696790153874f3d",
+      "windows":[{"label":"跳接后燕式保持，头向右、腿向左", "marks":[80,102,126,152,181]}]
+    },
+    {
+      "file":"sit.webm", "source":"sit", "fps":29.97, "frames":195,
+      "sha256":"5e1560c39a02fa11012fc58868dde90b08349732f4f09151e1cc2cd07dbcbdc5",
+      "windows":[
+        {"label":"低位延伸，伸手向左", "marks":[0,15,30,46]},
+        {"label":"交叉蹲转，胸前朝镜头", "marks":[73,84,94,104,115,126,137,148,160,172]}
+      ]
+    },
+    {
+      "file":"camel.webm", "source":"camel", "fps":29.97, "frames":113,
+      "sha256":"2213737081b0de1d56e330299b1502fb5e8aff9a67cd76f214472b8426a190c8",
+      "windows":[{"label":"抓足燕式，头向左、自由脚向右", "marks":[0,17,34,52,71,91,111]}]
+    },
+    {
+      "file":"combo.webm", "source":"combo", "fps":29.97, "frames":413,
+      "sha256":"f350dc05f93d1c38d3bac4bd44b9a3010779ac38f82216a2d14f9dd1a9afd3b7",
+      "windows":[
+        {"label":"第一段，头向左、抓足向右", "marks":[0,20,40]},
+        {"label":"第二段躬身，自由腿向右", "marks":[200,213,226,240,254,267,280,292,304,316]},
+        {"label":"第二段提刀，侧面高举脚", "marks":[342,354,366,378,390,402]}
+      ], "negative":[[78,156]]
+    }
+  ]
+}

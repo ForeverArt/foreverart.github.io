@@ -85,7 +85,7 @@ export default function App() {
           <Target size={17}/><span>{actions[plan.action]} · {plan.goal} 圈</span>
           <small>{w.current ? `估计 ${actionName(w.current,plan.direction)}` : `${plan.direction==='ccw'?'逆':'顺'}时针 · ${plan.rounds ? plan.rounds+' 组':'不限组'}`}</small>
         </button>
-        <Metrics count={w.group.current.length} data={w.current}/>
+        <Metrics count={w.confirmed} data={w.current} estimate={w.visualRpm}/>
       </section>}
       <Settings {...controls} more={() => setPanel('更多设置')} sound={()=>setPanel('声音与反馈')}/>
       <Actions w={w} prefs={prefs}/>

@@ -1,5 +1,5 @@
 import type { Turn } from '@spin/features/turns'
-import { attemptResult, phaseAt, technicalCue, type Plan } from '@spin/rules/training'
+import { attemptResult, phaseAt, technicalCue, verified, type Plan } from '@spin/rules/training'
 import type { SpinThresholds } from '@spin/rules/thresholds'
 
 /** One uninterrupted camera session contains zero or more independently timed attempts. */
@@ -31,9 +31,13 @@ export class Drill {
     const turns = this.current
     if (!turns.length) return null
     this.current = []
-    this.completed++
     this.tip = null
     this.reached = false
+    if (!turns.some(verified)) {
+      this.phase = '等待起转'
+      return null
+    }
+    this.completed++
     const done = plan.rounds > 0 && this.completed >= plan.rounds
     this.phase = done ? '计划完成' : '等待起转'
     this.restUntil = !done && plan.rest ? now + plan.rest*1000 : 0

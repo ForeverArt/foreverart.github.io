@@ -1,12 +1,13 @@
 import { useEffect, useRef, useState } from 'react'
 import type { PoseLandmark } from '@/platforms/figure-skating/core'
-import { observe, TurnDetector, type Turn } from '@spin/features/turns'
+import { observe, type Turn } from '@spin/features/turns'
+import { SpinEngine } from '@spin/pipeline/spinEngine'
 import { playStartBeep, playStopBeep, turnTone, unlockAudio } from '@spin/lib/beepService'
 import { speechService } from '@spin/lib/speechService'
 import { setupHeadsetControl } from '@spin/lib/headsetControl'
 import { sampleDelivery, type CaptureMode, type CaptureTarget } from '@spin/lib/capture'
 import { demoPose } from '@spin/pipeline/demo'
-import { actions as actionLabels, defaultAudio, defaultPlan, recap, type Plan, type AnnotatedTurn } from '@spin/rules/training'
+import { actions as actionLabels, defaultAudio, defaultPlan, recap, verified, type Plan, type AnnotatedTurn } from '@spin/rules/training'
 import { Drill } from '@spin/pipeline/drill'
 import { DEFAULT_THRESHOLDS } from '@spin/rules/thresholds'
 import { useCamera } from './useCamera'
@@ -51,7 +52,7 @@ export function useWorkout(prefs: Preferences, onComplete: (session: Session) =>
   const turns = useRef<Turn[]>([])
   const [review, setReview] = useState<Session | null>(null)
   const [video, setVideo] = useState<Blob | null>(null)
-  const detector = useRef(new TurnDetector())
+  const [engine] = useState(() => new SpinEngine())
   const drill = useRef(new Drill())
   const prompts = useRef({ countdown:0, lastSpeed:0, lostAt:0, seen:false, warned:false })
   const { plan, audio } = prefs
@@ -67,7 +68,7 @@ export function useWorkout(prefs: Preferences, onComplete: (session: Session) =>
 
   function reset() {
     camera.stopCamera()
-    detector.current.reset()
+    engine.reset()
     drill.current = new Drill()
     turns.current = []
     setLive(initial)
@@ -87,7 +88,7 @@ export function useWorkout(prefs: Preferences, onComplete: (session: Session) =>
   function begin(demo: boolean) {
     drill.current = new Drill()
     prompts.current = { countdown:0, lastSpeed:0, lostAt:0, seen:false, warned:false }
-    detector.current.reset()
+    engine.reset()
     turns.current = []
     setError('')
     setElapsed(0)
@@ -162,17 +163,17 @@ export function useWorkout(prefs: Preferences, onComplete: (session: Session) =>
     if (group.done) void finish()
   }
 
-  function accept(turn: Turn, now: number, demo = false) {
+  function accept(turn: Turn, now: number, demo = false, catchUp = false) {
     const group = drill.current
     const last = group.current[group.current.length-1]
     if (last && last.end !== turn.start) {
       closeAttempt(now)
-      if (group.restUntil || mode.current !== 'running') { detector.current.reset(); return }
+      if (group.restUntil || mode.current !== 'running') { engine.reset(); return }
     }
     const goal = group.accept(turn,now,plan,prefs.limits)
     turns.current.push(turn)
-    if (demo || !sounds) return
-    const n = group.current.length
+    if (demo || !sounds || catchUp || !verified(turn)) return
+    const n = group.current.filter(verified).length
     if (audio.tick || (audio.goal && goal)) turnTone(n,audio.goal && goal,audio.volume)
     if (group.tip && audio.mode === 'coach' && speechService.say(group.tip,audio,'tip')) return
     if (goal && audio.goal) speechService.say('达到目标',audio)
@@ -187,14 +188,16 @@ export function useWorkout(prefs: Preferences, onComplete: (session: Session) =>
     const observation = observe(points, aspect)
     lastFrame.current = performance.now()
     if (mode.current === 'running' && t >= startTime.current && !drill.current.restUntil) {
-      if (live.aspect !== aspect) detector.current.reset()
       const time = t - startTime.current
-      const turn = detector.current.push(time, observation)
-      if (turn) accept(turn,performance.now()-startTime.current)
+      const batch = engine.push(time,points,aspect,undefined,observation)
+      for (const [i,turn] of batch.entries()) {
+        if (mode.current !== 'running' || drill.current.restUntil) break
+        accept(turn,performance.now()-startTime.current,false,i<batch.length-1)
+      }
       const state = prompts.current
       if (sounds && audio.tracking && mode.current === 'running') {
         if (observation) {
-          if (turn || drill.current.current.length) state.seen = true
+          if (drill.current.current.length) state.seen = true
           else if (!state.seen || state.warned) state.seen = speechService.say('已就位',audio)
           state.lostAt = 0
           state.warned = false
@@ -207,9 +210,12 @@ export function useWorkout(prefs: Preferences, onComplete: (session: Session) =>
         }
       }
     }
-    setLive({ points, fps, aspect, torso: !!observation, feet: !!observation?.feet, undersampled: detector.current.undersampled })
+    setLive({ points, fps, aspect, torso: !!observation, feet: !!observation?.feet, undersampled: engine.undersampled })
   }
-  usePose(camera.videoRef, !fast && camera.state.isReady && (preparing || phase === 'running'), frame, interrupt)
+  usePose(camera.videoRef, !fast && camera.state.isReady && (preparing || phase === 'running'), frame, interrupt,
+    phase==='running' && !fast ? (t,image)=>{
+      if (!drill.current.restUntil) engine.pushImage(t-startTime.current,image)
+    } : undefined)
   const actions = useRef({ begin, prepare, finish, interrupt, closeAttempt, accept })
   actions.current = { begin, prepare, finish, interrupt, closeAttempt, accept }
 
@@ -259,22 +265,22 @@ export function useWorkout(prefs: Preferences, onComplete: (session: Session) =>
       if (!fast && mode.current === 'running' && phase === 'running') {
         const group = drill.current
         if (group.expired(time)) {
-          detector.current.reset()
+          engine.reset()
           actions.current.closeAttempt(time)
         } else if (group.restUntil && time >= group.restUntil) {
           group.restUntil = 0
-          detector.current.reset()
+          engine.reset()
           if (sounds) speechService.say(`第${group.completed+1}组，准备`,audio,'priority')
         }
       }
       if (!fast && phase === 'running' && performance.now() - lastFrame.current > 500) {
-        detector.current.reset()
+        engine.reset()
         setLive(initial)
       }
       if (phase === 'demo') {
         while (nextFrame <= Math.min(time, 10000)) {
-          const turn = detector.current.push(nextFrame, observe(demoPose(nextFrame), 1))
-          if (turn) actions.current.accept(turn,nextFrame,true)
+          const batch = engine.push(nextFrame,demoPose(nextFrame),1)
+          for (const turn of batch) actions.current.accept(turn,nextFrame,true)
           nextFrame += 1000 / 30
         }
         if (time >= 10000) void actions.current.finish()
@@ -306,9 +312,12 @@ export function useWorkout(prefs: Preferences, onComplete: (session: Session) =>
 
   return { camera, recorder, phase, active, preparing, error, live, elapsed, turns: turns.current, review, video,
     fast, limit, delivery, group:drill.current, resting:Math.max(0,Math.ceil((drill.current.restUntil-elapsed)/1000)),
-    skipRest: () => { drill.current.restUntil = 0; detector.current.reset() },
+    skipRest: () => { drill.current.restUntil = 0; engine.reset() },
     selectMode: (next: CaptureMode) => { if (mode.current === 'idle') { reset(); setCaptureMode(next) } },
-    current: active ? detector.current.current : null, open, prepare, demo: () => begin(true),
+    current: active && engine.current && verified(engine.current) ? engine.current : null,
+    confirmed:drill.current.current.filter(verified).length,
+    visualRpm:active && live.torso && !engine.current ? engine.visualRpm : null,
+    open, prepare, demo: () => begin(true),
     cancel: () => { speechService.stop(); go('ready'); setElapsed(0) }, finish: () => void finish(), reset,
     flip: () => {
       if (phase === 'ready') { go('opening'); setLive(initial) }

@@ -1,0 +1,535 @@
+{
+  "target": "https://app.foreverart.vip/spin-tracker",
+  "summary": {
+    "clips": 7,
+    "frames": 1692,
+    "visible": 1543,
+    "fullClipTurns": 42,
+    "referenceWindows": 12,
+    "referenceTurns": 66,
+    "windowTurns": 28,
+    "negativeHits": 2,
+    "classified": 5
+  },
+  "reports": [
+    {
+      "file": "practice.mp4",
+      "assets": [
+        "https://app.foreverart.vip/assets/index-wDg5wDvt.js"
+      ],
+      "processed": 361,
+      "detected": 319,
+      "groups": [
+        2,
+        1,
+        4,
+        2,
+        1
+      ],
+      "windows": [
+        {
+          "label": "直立展开，自由腿向画面左侧",
+          "first": 54,
+          "last": 135,
+          "expected": 4,
+          "observed": 0,
+          "referenceRpm": 88.8,
+          "reportedRpm": null
+        },
+        {
+          "label": "交叉收紧，背部横条朝镜头",
+          "first": 217,
+          "last": 280,
+          "expected": 9,
+          "observed": 5,
+          "referenceRpm": 256.9,
+          "reportedRpm": 230.2
+        }
+      ],
+      "negativeHits": 1,
+      "turns": [
+        {
+          "startMs": 6385,
+          "endMs": 6712,
+          "rpm": 183.7,
+          "shape": "unknown",
+          "foot": "left"
+        },
+        {
+          "startMs": 6712,
+          "endMs": 6935,
+          "rpm": 268.4,
+          "shape": "unknown",
+          "foot": "unknown"
+        },
+        {
+          "startMs": 7647,
+          "endMs": 7886,
+          "rpm": 250.8,
+          "shape": "unknown",
+          "foot": "both"
+        },
+        {
+          "startMs": 8070,
+          "endMs": 8322,
+          "rpm": 237.9,
+          "shape": "unknown",
+          "foot": "unknown"
+        },
+        {
+          "startMs": 8322,
+          "endMs": 8549,
+          "rpm": 264.4,
+          "shape": "unknown",
+          "foot": "both"
+        },
+        {
+          "startMs": 8549,
+          "endMs": 8817,
+          "rpm": 223.9,
+          "shape": "unknown",
+          "foot": "unknown"
+        },
+        {
+          "startMs": 8817,
+          "endMs": 9134,
+          "rpm": 188.9,
+          "shape": "unknown",
+          "foot": "unknown"
+        },
+        {
+          "startMs": 9366,
+          "endMs": 9780,
+          "rpm": 145,
+          "shape": "unknown",
+          "foot": "unknown"
+        },
+        {
+          "startMs": 9780,
+          "endMs": 10465,
+          "rpm": 87.6,
+          "shape": "unknown",
+          "foot": "unknown"
+        },
+        {
+          "startMs": 11064,
+          "endMs": 11290,
+          "rpm": 265.1,
+          "shape": "unknown",
+          "foot": "left"
+        }
+      ]
+    },
+    {
+      "file": "club-upright.mp4",
+      "assets": [
+        "https://app.foreverart.vip/assets/index-wDg5wDvt.js"
+      ],
+      "processed": 168,
+      "detected": 165,
+      "groups": [
+        4,
+        1,
+        4
+      ],
+      "windows": [
+        {
+          "label": "直立变化，胸前双手朝镜头",
+          "first": 2,
+          "last": 92,
+          "expected": 7,
+          "observed": 6,
+          "referenceRpm": 111.9,
+          "reportedRpm": 128
+        },
+        {
+          "label": "回到直立，面朝镜头",
+          "first": 103,
+          "last": 129,
+          "expected": 2,
+          "observed": 2,
+          "referenceRpm": 110.7,
+          "reportedRpm": 110.8
+        }
+      ],
+      "negativeHits": 0,
+      "turns": [
+        {
+          "startMs": 603,
+          "endMs": 1065,
+          "rpm": 129.8,
+          "shape": "unknown",
+          "foot": "unknown"
+        },
+        {
+          "startMs": 1065,
+          "endMs": 1457,
+          "rpm": 153.1,
+          "shape": "unknown",
+          "foot": "unknown"
+        },
+        {
+          "startMs": 1457,
+          "endMs": 1984,
+          "rpm": 113.8,
+          "shape": "unknown",
+          "foot": "right"
+        },
+        {
+          "startMs": 1984,
+          "endMs": 2630,
+          "rpm": 92.9,
+          "shape": "unknown",
+          "foot": "right"
+        },
+        {
+          "startMs": 2729,
+          "endMs": 3117,
+          "rpm": 154.7,
+          "shape": "unknown",
+          "foot": "right"
+        },
+        {
+          "startMs": 3314,
+          "endMs": 3711,
+          "rpm": 151.1,
+          "shape": "unknown",
+          "foot": "right"
+        },
+        {
+          "startMs": 3711,
+          "endMs": 4450,
+          "rpm": 81.2,
+          "shape": "unknown",
+          "foot": "right"
+        },
+        {
+          "startMs": 4450,
+          "endMs": 4990,
+          "rpm": 111.2,
+          "shape": "unknown",
+          "foot": "right"
+        },
+        {
+          "startMs": 4990,
+          "endMs": 5533,
+          "rpm": 110.5,
+          "shape": "unknown",
+          "foot": "right"
+        }
+      ]
+    },
+    {
+      "file": "club-sit.mp4",
+      "assets": [
+        "https://app.foreverart.vip/assets/index-wDg5wDvt.js"
+      ],
+      "processed": 185,
+      "detected": 154,
+      "groups": [],
+      "windows": [
+        {
+          "label": "低位蹲转，正面近端",
+          "first": 66,
+          "last": 167,
+          "expected": 6,
+          "observed": 0,
+          "referenceRpm": 85.5,
+          "reportedRpm": null
+        }
+      ],
+      "negativeHits": 0,
+      "turns": []
+    },
+    {
+      "file": "club-camel.mp4",
+      "assets": [
+        "https://app.foreverart.vip/assets/index-wDg5wDvt.js"
+      ],
+      "processed": 257,
+      "detected": 203,
+      "groups": [
+        1
+      ],
+      "windows": [
+        {
+          "label": "跳接后燕式保持，头向右、腿向左",
+          "first": 80,
+          "last": 181,
+          "expected": 4,
+          "observed": 0,
+          "referenceRpm": 57,
+          "reportedRpm": null
+        }
+      ],
+      "negativeHits": 0,
+      "turns": [
+        {
+          "startMs": 8943,
+          "endMs": 9612,
+          "rpm": 89.7,
+          "shape": "upright",
+          "foot": "left"
+        }
+      ]
+    },
+    {
+      "file": "sit.webm",
+      "assets": [
+        "https://app.foreverart.vip/assets/index-wDg5wDvt.js"
+      ],
+      "processed": 195,
+      "detected": 195,
+      "groups": [
+        14
+      ],
+      "windows": [
+        {
+          "label": "低位延伸，伸手向左",
+          "first": 0,
+          "last": 46,
+          "expected": 3,
+          "observed": 3,
+          "referenceRpm": 117.3,
+          "reportedRpm": 114.1
+        },
+        {
+          "label": "交叉蹲转，胸前朝镜头",
+          "first": 73,
+          "last": 172,
+          "expected": 9,
+          "observed": 9,
+          "referenceRpm": 163.5,
+          "reportedRpm": 159.7
+        }
+      ],
+      "negativeHits": 0,
+      "turns": [
+        {
+          "startMs": 92,
+          "endMs": 613,
+          "rpm": 115.2,
+          "shape": "unknown",
+          "foot": "unknown"
+        },
+        {
+          "startMs": 613,
+          "endMs": 1143,
+          "rpm": 113.1,
+          "shape": "unknown",
+          "foot": "unknown"
+        },
+        {
+          "startMs": 1143,
+          "endMs": 1670,
+          "rpm": 113.9,
+          "shape": "unknown",
+          "foot": "unknown"
+        },
+        {
+          "startMs": 1670,
+          "endMs": 2129,
+          "rpm": 130.8,
+          "shape": "unknown",
+          "foot": "unknown"
+        },
+        {
+          "startMs": 2129,
+          "endMs": 2533,
+          "rpm": 148.2,
+          "shape": "unknown",
+          "foot": "unknown"
+        },
+        {
+          "startMs": 2533,
+          "endMs": 2888,
+          "rpm": 169.1,
+          "shape": "unknown",
+          "foot": "unknown"
+        },
+        {
+          "startMs": 2888,
+          "endMs": 3233,
+          "rpm": 174.1,
+          "shape": "sit",
+          "foot": "left"
+        },
+        {
+          "startMs": 3233,
+          "endMs": 3567,
+          "rpm": 179.5,
+          "shape": "unknown",
+          "foot": "left"
+        },
+        {
+          "startMs": 3567,
+          "endMs": 3923,
+          "rpm": 168.7,
+          "shape": "sit",
+          "foot": "left"
+        },
+        {
+          "startMs": 3923,
+          "endMs": 4273,
+          "rpm": 171.5,
+          "shape": "sit",
+          "foot": "left"
+        },
+        {
+          "startMs": 4273,
+          "endMs": 4635,
+          "rpm": 165.8,
+          "shape": "sit",
+          "foot": "left"
+        },
+        {
+          "startMs": 4635,
+          "endMs": 5013,
+          "rpm": 158.9,
+          "shape": "unknown",
+          "foot": "unknown"
+        },
+        {
+          "startMs": 5013,
+          "endMs": 5405,
+          "rpm": 153,
+          "shape": "unknown",
+          "foot": "unknown"
+        },
+        {
+          "startMs": 5405,
+          "endMs": 5915,
+          "rpm": 117.6,
+          "shape": "unknown",
+          "foot": "left"
+        }
+      ]
+    },
+    {
+      "file": "camel.webm",
+      "assets": [
+        "https://app.foreverart.vip/assets/index-wDg5wDvt.js"
+      ],
+      "processed": 113,
+      "detected": 108,
+      "groups": [
+        1
+      ],
+      "windows": [
+        {
+          "label": "抓足燕式，头向左、自由脚向右",
+          "first": 0,
+          "last": 111,
+          "expected": 6,
+          "observed": 1,
+          "referenceRpm": 97.2,
+          "reportedRpm": 90.5
+        }
+      ],
+      "negativeHits": 0,
+      "turns": [
+        {
+          "startMs": 2649,
+          "endMs": 3312,
+          "rpm": 90.5,
+          "shape": "unknown",
+          "foot": "unknown"
+        }
+      ]
+    },
+    {
+      "file": "combo.webm",
+      "assets": [
+        "https://app.foreverart.vip/assets/index-wDg5wDvt.js"
+      ],
+      "processed": 413,
+      "detected": 399,
+      "groups": [
+        1,
+        5,
+        1
+      ],
+      "windows": [
+        {
+          "label": "第一段，头向左、抓足向右",
+          "first": 0,
+          "last": 40,
+          "expected": 2,
+          "observed": 1,
+          "referenceRpm": 89.9,
+          "reportedRpm": 169
+        },
+        {
+          "label": "第二段躬身，自由腿向右",
+          "first": 200,
+          "last": 316,
+          "expected": 9,
+          "observed": 1,
+          "referenceRpm": 139.5,
+          "reportedRpm": 134.8
+        },
+        {
+          "label": "第二段提刀，侧面高举脚",
+          "first": 342,
+          "last": 402,
+          "expected": 5,
+          "observed": 0,
+          "referenceRpm": 149.8,
+          "reportedRpm": null
+        }
+      ],
+      "negativeHits": 1,
+      "turns": [
+        {
+          "startMs": 274,
+          "endMs": 629,
+          "rpm": 169.3,
+          "shape": "unknown",
+          "foot": "left"
+        },
+        {
+          "startMs": 1579,
+          "endMs": 2431,
+          "rpm": 70.5,
+          "shape": "unknown",
+          "foot": "left"
+        },
+        {
+          "startMs": 2431,
+          "endMs": 3328,
+          "rpm": 66.9,
+          "shape": "unknown",
+          "foot": "unknown"
+        },
+        {
+          "startMs": 3328,
+          "endMs": 4858,
+          "rpm": 39.2,
+          "shape": "unknown",
+          "foot": "right"
+        },
+        {
+          "startMs": 4858,
+          "endMs": 5663,
+          "rpm": 74.6,
+          "shape": "unknown",
+          "foot": "left"
+        },
+        {
+          "startMs": 5663,
+          "endMs": 6174,
+          "rpm": 117.5,
+          "shape": "unknown",
+          "foot": "left"
+        },
+        {
+          "startMs": 8817,
+          "endMs": 9262,
+          "rpm": 135,
+          "shape": "unknown",
+          "foot": "left"
+        }
+      ]
+    }
+  ]
+}

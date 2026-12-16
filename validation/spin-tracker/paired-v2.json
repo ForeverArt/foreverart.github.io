@@ -1,0 +1,421 @@
+{
+  "stride": 1,
+  "summary": {
+    "before": {
+      "windows": 12,
+      "reference": 66,
+      "raw": 27,
+      "confirmed": 27,
+      "absCountError": 39,
+      "withinOne": 5,
+      "speedWindows": 7,
+      "meanRelativeSpeedErrorPct": 15.2,
+      "negativeHits": 2
+    },
+    "after": {
+      "windows": 12,
+      "reference": 66,
+      "raw": 57,
+      "confirmed": 55,
+      "absCountError": 11,
+      "withinOne": 9,
+      "speedWindows": 11,
+      "meanRelativeSpeedErrorPct": 2.7,
+      "negativeHits": 0
+    }
+  },
+  "rows": [
+    {
+      "file": "practice.mp4",
+      "fps": 29.97,
+      "frames": 361,
+      "poseFrames": 361,
+      "visible": 318,
+      "observationSHA256": "ff681592a7bd8bf45dd83e7a7415344bce9150015cab9163c1c0bbf32d91f288",
+      "before": {
+        "groups": [
+          1,
+          1,
+          4,
+          4
+        ],
+        "negativeHits": 1,
+        "windows": [
+          {
+            "start": 54,
+            "end": 135,
+            "reference": 4,
+            "rpm": 88.8,
+            "raw": 0,
+            "confirmed": 0,
+            "estimate": null
+          },
+          {
+            "start": 217,
+            "end": 280,
+            "reference": 9,
+            "rpm": 256.9,
+            "raw": 5,
+            "confirmed": 5,
+            "estimate": 230.4
+          }
+        ]
+      },
+      "after": {
+        "groups": [
+          3,
+          13
+        ],
+        "negativeHits": 0,
+        "windows": [
+          {
+            "start": 54,
+            "end": 135,
+            "reference": 4,
+            "rpm": 88.8,
+            "raw": 2,
+            "confirmed": 2,
+            "estimate": 83.6
+          },
+          {
+            "start": 217,
+            "end": 280,
+            "reference": 9,
+            "rpm": 256.9,
+            "raw": 9,
+            "confirmed": 7,
+            "estimate": 248.5
+          }
+        ]
+      }
+    },
+    {
+      "file": "club-upright.mp4",
+      "fps": 23.976,
+      "frames": 168,
+      "poseFrames": 168,
+      "visible": 165,
+      "observationSHA256": "49e7e3105801885d1ca482ca94cd849fc22c4430f903925c2f336d3d1f25c754",
+      "before": {
+        "groups": [
+          9
+        ],
+        "negativeHits": 0,
+        "windows": [
+          {
+            "start": 2,
+            "end": 92,
+            "reference": 7,
+            "rpm": 111.9,
+            "raw": 6,
+            "confirmed": 6,
+            "estimate": 114.6
+          },
+          {
+            "start": 103,
+            "end": 129,
+            "reference": 2,
+            "rpm": 110.7,
+            "raw": 2,
+            "confirmed": 2,
+            "estimate": 110.7
+          }
+        ]
+      },
+      "after": {
+        "groups": [
+          9
+        ],
+        "negativeHits": 0,
+        "windows": [
+          {
+            "start": 2,
+            "end": 92,
+            "reference": 7,
+            "rpm": 111.9,
+            "raw": 7,
+            "confirmed": 7,
+            "estimate": 113.1
+          },
+          {
+            "start": 103,
+            "end": 129,
+            "reference": 2,
+            "rpm": 110.7,
+            "raw": 1,
+            "confirmed": 1,
+            "estimate": 108.3
+          }
+        ]
+      }
+    },
+    {
+      "file": "club-sit.mp4",
+      "fps": 23.976,
+      "frames": 185,
+      "poseFrames": 185,
+      "visible": 161,
+      "observationSHA256": "cee76b19edde2f5a8407e4d38f6c0e1b72efff921674e05df52e985786f83442",
+      "before": {
+        "groups": [
+          1
+        ],
+        "negativeHits": 0,
+        "windows": [
+          {
+            "start": 66,
+            "end": 167,
+            "reference": 6,
+            "rpm": 85.5,
+            "raw": 0,
+            "confirmed": 0,
+            "estimate": null
+          }
+        ]
+      },
+      "after": {
+        "groups": [
+          9
+        ],
+        "negativeHits": 0,
+        "windows": [
+          {
+            "start": 66,
+            "end": 167,
+            "reference": 6,
+            "rpm": 85.5,
+            "raw": 6,
+            "confirmed": 6,
+            "estimate": 85.6
+          }
+        ]
+      }
+    },
+    {
+      "file": "club-camel.mp4",
+      "fps": 23.976,
+      "frames": 257,
+      "poseFrames": 257,
+      "visible": 206,
+      "observationSHA256": "6b143ba907a4b0dd1759d69f7102e1a8fe167a07b0f4aeccb1ea5eeebe90e905",
+      "before": {
+        "groups": [
+          1,
+          1
+        ],
+        "negativeHits": 0,
+        "windows": [
+          {
+            "start": 80,
+            "end": 181,
+            "reference": 4,
+            "rpm": 57,
+            "raw": 0,
+            "confirmed": 0,
+            "estimate": null
+          }
+        ]
+      },
+      "after": {
+        "groups": [
+          7
+        ],
+        "negativeHits": 0,
+        "windows": [
+          {
+            "start": 80,
+            "end": 181,
+            "reference": 4,
+            "rpm": 57,
+            "raw": 4,
+            "confirmed": 4,
+            "estimate": 54.2
+          }
+        ]
+      }
+    },
+    {
+      "file": "sit.webm",
+      "fps": 29.97,
+      "frames": 195,
+      "poseFrames": 195,
+      "visible": 195,
+      "observationSHA256": "d5ba6a1c41dc47d75923a4706f3401676455582308f51b34dcd3bd15a8112c3f",
+      "before": {
+        "groups": [
+          4,
+          9
+        ],
+        "negativeHits": 0,
+        "windows": [
+          {
+            "start": 0,
+            "end": 46,
+            "reference": 3,
+            "rpm": 117.3,
+            "raw": 3,
+            "confirmed": 3,
+            "estimate": 113.5
+          },
+          {
+            "start": 73,
+            "end": 172,
+            "reference": 9,
+            "rpm": 163.5,
+            "raw": 9,
+            "confirmed": 9,
+            "estimate": 160
+          }
+        ]
+      },
+      "after": {
+        "groups": [
+          14
+        ],
+        "negativeHits": 0,
+        "windows": [
+          {
+            "start": 0,
+            "end": 46,
+            "reference": 3,
+            "rpm": 117.3,
+            "raw": 3,
+            "confirmed": 3,
+            "estimate": 115.1
+          },
+          {
+            "start": 73,
+            "end": 172,
+            "reference": 9,
+            "rpm": 163.5,
+            "raw": 9,
+            "confirmed": 9,
+            "estimate": 165.3
+          }
+        ]
+      }
+    },
+    {
+      "file": "camel.webm",
+      "fps": 29.97,
+      "frames": 113,
+      "poseFrames": 113,
+      "visible": 107,
+      "observationSHA256": "06f54c148389240a0a43843ccce2c0251b82985c09c97f39cba4d3e3ce678996",
+      "before": {
+        "groups": [],
+        "negativeHits": 0,
+        "windows": [
+          {
+            "start": 0,
+            "end": 111,
+            "reference": 6,
+            "rpm": 97.2,
+            "raw": 0,
+            "confirmed": 0,
+            "estimate": null
+          }
+        ]
+      },
+      "after": {
+        "groups": [
+          5
+        ],
+        "negativeHits": 0,
+        "windows": [
+          {
+            "start": 0,
+            "end": 111,
+            "reference": 6,
+            "rpm": 97.2,
+            "raw": 5,
+            "confirmed": 5,
+            "estimate": 98.2
+          }
+        ]
+      }
+    },
+    {
+      "file": "combo.webm",
+      "fps": 29.97,
+      "frames": 413,
+      "poseFrames": 413,
+      "visible": 388,
+      "observationSHA256": "cfb413fd7d2bf88fe6dd58528569da9803d52ee459bfee1918f5d2a9a78d6365",
+      "before": {
+        "groups": [
+          1,
+          5,
+          1,
+          1
+        ],
+        "negativeHits": 1,
+        "windows": [
+          {
+            "start": 0,
+            "end": 40,
+            "reference": 2,
+            "rpm": 89.9,
+            "raw": 1,
+            "confirmed": 1,
+            "estimate": 145.3
+          },
+          {
+            "start": 200,
+            "end": 316,
+            "reference": 9,
+            "rpm": 139.5,
+            "raw": 1,
+            "confirmed": 1,
+            "estimate": 102
+          },
+          {
+            "start": 342,
+            "end": 402,
+            "reference": 5,
+            "rpm": 149.8,
+            "raw": 0,
+            "confirmed": 0,
+            "estimate": null
+          }
+        ]
+      },
+      "after": {
+        "groups": [
+          3,
+          13
+        ],
+        "negativeHits": 0,
+        "windows": [
+          {
+            "start": 0,
+            "end": 40,
+            "reference": 2,
+            "rpm": 89.9,
+            "raw": 2,
+            "confirmed": 2,
+            "estimate": 96.9
+          },
+          {
+            "start": 200,
+            "end": 316,
+            "reference": 9,
+            "rpm": 139.5,
+            "raw": 9,
+            "confirmed": 9,
+            "estimate": 139.5
+          },
+          {
+            "start": 342,
+            "end": 402,
+            "reference": 5,
+            "rpm": 149.8,
+            "raw": 0,
+            "confirmed": 0,
+            "estimate": null
+          }
+        ]
+      }
+    }
+  ]
+}

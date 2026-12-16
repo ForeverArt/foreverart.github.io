@@ -7,14 +7,15 @@ export function clock(ms: number) {
   return [Math.floor(seconds / 60), seconds % 60].map(n => String(n).padStart(2, '0')).join(':')
 }
 
-export function Metrics({ count, data, summary = false }: {
+export function Metrics({ count, data, summary = false, estimate }: {
   count: number
   data: { rpm: number | null; wobble: number | null; drift: number | null } | null
   summary?: boolean
+  estimate?: number | null
 }) {
   const rows = [
-    { name: summary ? '平均转速' : '实时转速', icon: Gauge, value: data?.rpm?.toFixed(), unit: 'RPM', color: 'var(--mint)' },
-    { name: '完整圈数', icon: RotateCw, value: count, unit: '圈', color: '#83baff' },
+    { name: summary ? '平均转速' : estimate ? '画面估速' : '实时转速', icon: Gauge, value: data?.rpm?.toFixed() ?? estimate?.toFixed(), unit: 'RPM', color: 'var(--mint)' },
+    { name: '确认圈数', icon: RotateCw, value: count, unit: '圈', color: '#83baff' },
     { name: '躯干晃动', icon: Axis3D, value: data?.wobble?.toFixed(1), unit: '°', color: '#c1a2ff' },
     { name: '支撑横移', icon: MoveHorizontal, value: data?.drift == null ? null : (data.drift * 100).toFixed(1), unit: '%', color: '#ffbd78' },
   ]

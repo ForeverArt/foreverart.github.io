@@ -8,11 +8,14 @@ import { clock } from './Metrics'
 import { speechService } from '@spin/lib/speechService'
 
 function results(session:Session) {
-  return splitAttempts(session.turns).map(group=>({ ...attemptResult(group,session.plan??defaultPlan,session.limits), count:group.length }))
+  return splitAttempts(session.turns).map(group=>{
+    const result = attemptResult(group,session.plan??defaultPlan,session.limits)
+    return {...result,count:result.confirmed}
+  })
 }
 
 function Stats({history}: {history:Session[]}) {
-  const groups = history.flatMap(row=>results(row).reverse())
+  const groups = history.flatMap(row=>results(row).reverse()).filter(g=>g.count>0)
   if (!groups.length) return <div className="st-empty">暂无同动作整圈</div>
   const recent = groups.slice(0,7)
   const best = Math.max(...groups.map(g=>g.count))
