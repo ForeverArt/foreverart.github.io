@@ -19,6 +19,10 @@ export function generateFeedback(
     tips.push(`转速偏低，尝试收紧手臂提升旋转速度`)
   }
 
+  if (metrics.isSpinning && metrics.armSymmetry < thresholds.minArmSymmetry) {
+    tips.push('画面中两侧手臂位置不对称，回看手腕是否被遮挡')
+  }
+
   if (metrics.decelerationAvailable && (metrics.angularDeceleration ?? 0) > 40) {
     tips.push(`转速下降偏快，保持紧姿态`)
   }

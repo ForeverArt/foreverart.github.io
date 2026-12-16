@@ -38,7 +38,12 @@ export class MediaPipePoseProvider {
       minTrackingConfidence: 0.5,
     })
 
-    await pose.initialize()
+    try {
+      await pose.initialize()
+    } catch (error) {
+      await pose.close().catch(() => {})
+      throw error
+    }
     this.pose = pose
     this.ready = true
   }

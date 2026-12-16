@@ -118,8 +118,7 @@ describe('computeRPM', () => {
       return frame
     })
     const rpm = computeRPM(history, fps)
-    expect(rpm).toBeGreaterThan(35)
-    expect(rpm).toBeLessThan(55)
+    expect(rpm).toBe(90)
   })
 })
 

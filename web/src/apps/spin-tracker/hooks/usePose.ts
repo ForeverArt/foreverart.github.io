@@ -1,183 +1,71 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, type RefObject } from 'react'
 import type { PoseLandmark } from '@/platforms/figure-skating/core'
-import { toPoseLandmarks } from '@spin/lib/mediapipeAdapter'
+import { MediaPipePoseProvider } from '@spin/lib/mediapipePoseProvider'
 
-export interface DownloadProgress {
-  file: string
-  loaded: number
-  total: number
-}
-
-export interface PoseState {
-  landmarks: PoseLandmark[] | null
-  isLoading: boolean
-  loadingMessage: string
-  downloadProgress: DownloadProgress | null
-  error: string | null
-  fps: number
-}
-
-/** Estimated MediaPipe full model download (SIMD wasm + data). */
-export const MEDIAPIPE_TOTAL_BYTES = 6_104_372 + 2_962_288
-
-/**
- * MediaPipe Pose vision adapter.
- * Produces platform-standard PoseLandmark[] — consumers must not import @mediapipe types.
- */
-export function usePose(
-  videoRef: React.RefObject<HTMLVideoElement>,
-  isVideoReady: boolean,
-  enabled: boolean
-) {
-  const [state, setState] = useState<PoseState>({
-    landmarks: null,
-    isLoading: false,
-    loadingMessage: '',
-    downloadProgress: null,
-    error: null,
-    fps: 0,
-  })
-
-  const poseRef = useRef<{ close: () => Promise<void> } | null>(null)
-  const rafRef = useRef<number>(0)
-  const initTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null)
-  const fpsCounterRef = useRef({ frames: 0, lastTime: Date.now() })
-
-  const updateFpsRef = useRef<() => void>(() => {})
-  updateFpsRef.current = () => {
-    fpsCounterRef.current.frames++
-    const now = Date.now()
-    const elapsed = now - fpsCounterRef.current.lastTime
-    if (elapsed >= 1000) {
-      const fps = Math.round(fpsCounterRef.current.frames * 1000 / elapsed)
-      setState(s => ({ ...s, fps }))
-      fpsCounterRef.current = { frames: 0, lastTime: now }
-    }
-  }
-
+export function usePose(videoRef: RefObject<HTMLVideoElement>, active: boolean,
+  onFrame: (t: number, points: PoseLandmark[] | null, aspect: number, fps: number) => void,
+  onError: (error: string) => void) {
+  const handlers = useRef({ onFrame, onError })
+  handlers.current = { onFrame, onError }
   useEffect(() => {
-    if (!isVideoReady || !enabled) {
-      if (rafRef.current) cancelAnimationFrame(rafRef.current)
-      return
+    const video = videoRef.current
+    if (!active || !video) return
+    const provider = new MediaPipePoseProvider()
+    let closed = false
+    let frameId = 0
+    let lastTime = -1
+    let count = 0
+    let fps = 0
+    let epoch = 0
+    let origin = 0
+    let watchdog = window.setTimeout(() => fail('姿态模型加载超时，请检查网络后重试。'), 30000)
+    const useVideoTime = typeof video.requestVideoFrameCallback === 'function'
+    function fail(message: string) {
+      if (!closed) handlers.current.onError(message)
     }
-
-    let cancelled = false
-    let initialized = false
-
-    async function init() {
-      setState(s => ({
-        ...s,
-        isLoading: true,
-        loadingMessage: '加载姿态检测模型...',
-        error: null,
-        downloadProgress: null,
-      }))
-
+    function schedule() {
+      if (closed || !video) return
+      frameId = useVideoTime
+        ? video.requestVideoFrameCallback((now, info) => void infer(now, info.mediaTime * 1000))
+        : requestAnimationFrame(now => void infer(now, video.currentTime * 1000))
+    }
+    async function infer(now: number, mediaTime: number) {
+      if (closed || !video) return
+      if (mediaTime <= lastTime || video.readyState < 2) return schedule()
+      if (lastTime < 0) {
+        origin = now - mediaTime
+        epoch = now
+      }
+      lastTime = mediaTime
+      const t = origin + mediaTime
+      const aspect = video.videoWidth / video.videoHeight
       try {
-        const { Pose } = await import('@mediapipe/pose')
-
-        const pose = new Pose({
-          locateFile: (file: string) => `/mediapipe/${file}`,
-        })
-
-        pose.setOptions({
-          modelComplexity: 1,
-          smoothLandmarks: true,
-          enableSegmentation: false,
-          smoothSegmentation: false,
-          minDetectionConfidence: 0.5,
-          minTrackingConfidence: 0.5,
-        })
-
-        let gotFirstResult = false
-        const timeoutId = setTimeout(() => {
-          if (!gotFirstResult && !cancelled) {
-            cancelAnimationFrame(rafRef.current)
-            setState(s => ({
-              ...s,
-              isLoading: false,
-              loadingMessage: '',
-              error: '初始化超时，请检查摄像头是否正常或刷新重试',
-            }))
-          }
-        }, 30_000)
-        initTimeoutRef.current = timeoutId
-
-        pose.onResults((results: { poseLandmarks?: Array<{ x: number; y: number; z?: number; visibility?: number }> }) => {
-          if (cancelled) return
-          if (!gotFirstResult) {
-            gotFirstResult = true
-            clearTimeout(timeoutId)
-          }
-          updateFpsRef.current()
-          setState(s => ({
-            ...s,
-            isLoading: false,
-            loadingMessage: '',
-            downloadProgress: null,
-            landmarks: toPoseLandmarks(results.poseLandmarks),
-          }))
-        })
-
-        poseRef.current = pose
-
-        setState(s => ({ ...s, loadingMessage: '初始化检测引擎...' }))
-
-        await pose.initialize()
-        initialized = true
-        if (cancelled) {
-          await pose.close()
-          if (poseRef.current === pose) poseRef.current = null
-          return
+        const pose = await provider.detect(video, { t })
+        if (closed) return
+        count++
+        if (now - epoch >= 1000) {
+          fps = Math.round(count * 1000 / (now - epoch))
+          count = 0
+          epoch = now
         }
-
-        const sendFrame = async () => {
-          if (cancelled) return
-          try {
-            if (videoRef.current && videoRef.current.readyState >= 2) {
-              await pose.send({ image: videoRef.current })
-            }
-          } catch (err) {
-            if (!cancelled) {
-              clearTimeout(timeoutId)
-              setState(s => ({
-                ...s,
-                isLoading: false,
-                loadingMessage: '',
-                error: err instanceof Error ? err.message : '姿态检测出错',
-              }))
-            }
-            return
-          }
-          if (!cancelled) rafRef.current = requestAnimationFrame(sendFrame)
-        }
-
-        rafRef.current = requestAnimationFrame(sendFrame)
-      } catch (err) {
-        if (!cancelled) {
-          setState(s => ({
-            ...s,
-            isLoading: false,
-            loadingMessage: '',
-            downloadProgress: null,
-            error: err instanceof Error ? err.message : 'MediaPipe 加载失败',
-          }))
-        }
+        clearTimeout(watchdog)
+        watchdog = window.setTimeout(() => fail('相机画面已停滞，请重新开启。'), 5000)
+        handlers.current.onFrame(t, pose?.landmarks ?? null, aspect, fps)
+        schedule()
+      } catch {
+        fail('姿态识别中断，请关闭其他占用相机的应用后重试。')
       }
     }
-
-    init()
-
+    provider.initialize().then(() => {
+      if (closed) void provider.close()
+      else schedule()
+    }).catch(() => fail('无法加载姿态模型。请检查网络及浏览器的硬件加速设置。'))
     return () => {
-      cancelled = true
-      if (rafRef.current) cancelAnimationFrame(rafRef.current)
-      if (initTimeoutRef.current) clearTimeout(initTimeoutRef.current)
-      const pose = poseRef.current
-      poseRef.current = null
-      if (initialized) void pose?.close().catch(() => {})
+      closed = true
+      clearTimeout(watchdog)
+      if (useVideoTime) video.cancelVideoFrameCallback(frameId)
+      else cancelAnimationFrame(frameId)
+      void provider.close()
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isVideoReady, enabled])
-
-  return state
+  }, [active, videoRef])
 }

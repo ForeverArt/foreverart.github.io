@@ -2,28 +2,19 @@
  * 耳机按键控制（Media Session API）
  *
  * 蓝牙/线控耳机的按键会被系统映射为媒体事件：
- * - detect 模式: 单击(play/pause) → 开始/结束检测
- * - save 模式:   单击(play/pause) → 保存, 双击(nexttrack/previoustrack) → 放弃
+ * 预览与训练中：单击(play/pause) → 开始/结束检测
  *
  * 前提条件：页面必须有正在播放的媒体，系统才会把耳机按键路由给页面。
  * 实现方式：循环播放一段程序生成的静音 WAV，保持 media session 活跃。
  */
-
-export type HeadsetMode = 'detect' | 'save' | 'idle'
 
 export interface HeadsetControlOptions {
   /** 请求开始检测 */
   onStart: () => void
   /** 请求结束检测 */
   onStop: () => void
-  /** 请求保存录像 */
-  onSave: () => void
-  /** 请求放弃录像 */
-  onDiscard: () => void
   /** 查询当前是否在检测中 */
   isRunning: () => boolean
-  /** 查询当前耳机模式 */
-  getMode: () => HeadsetMode
 }
 
 /** 程序生成 0.25s 静音 WAV（8-bit PCM mono 8kHz），返回 blob URL */
@@ -96,37 +87,14 @@ export function setupHeadsetControl(options: HeadsetControlOptions): () => void 
     }
   }
 
-  // play: save 模式 → 保存；detect 模式且未运行 → 开始检测
-  ms.setActionHandler('play', () => {
+  const toggle = () => {
     ensureKeepAlive()
-    const mode = options.getMode()
-    if (mode === 'save') {
-      options.onSave()
-    } else if (mode === 'detect' && !options.isRunning()) {
-      options.onStart()
-    }
-  })
-
-  // pause: save 模式 → 保存；detect 模式且运行中 → 结束检测
-  ms.setActionHandler('pause', () => {
-    const mode = options.getMode()
-    if (mode === 'save') {
-      options.onSave()
-    } else if (mode === 'detect' && options.isRunning()) {
-      options.onStop()
-    } else {
-      ensureKeepAlive()
-    }
-  })
-
-  // 双击（nexttrack/previoustrack）: save 模式 → 放弃
-  ms.setActionHandler('nexttrack', () => {
-    if (options.getMode() === 'save') options.onDiscard()
-  })
-
-  ms.setActionHandler('previoustrack', () => {
-    if (options.getMode() === 'save') options.onDiscard()
-  })
+    if (options.isRunning()) options.onStop()
+    else options.onStart()
+  }
+  ms.setActionHandler('play', toggle)
+  ms.setActionHandler('pause', toggle)
+  ensureKeepAlive()
 
   // 页面内的首次手势（如点击"开始检测"）也启动静音音频
   const unlock = () => ensureKeepAlive()
@@ -136,8 +104,7 @@ export function setupHeadsetControl(options: HeadsetControlOptions): () => void 
   return () => {
     ms.setActionHandler('play', null)
     ms.setActionHandler('pause', null)
-    ms.setActionHandler('nexttrack', null)
-    ms.setActionHandler('previoustrack', null)
+    ms.metadata = null
     ms.playbackState = 'none'
     window.removeEventListener('click', unlock)
     window.removeEventListener('touchstart', unlock)

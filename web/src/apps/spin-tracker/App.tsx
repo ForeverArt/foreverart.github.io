@@ -1,270 +1,101 @@
-import { useState, useCallback, useEffect, useRef } from 'react'
-import { useCamera } from '@spin/hooks/useCamera'
-import { useRecording, getVideoExtension } from '@spin/hooks/useRecording'
-import { usePose } from '@spin/hooks/usePose'
-import { useSpinAnalysis } from '@spin/hooks/useSpinAnalysis'
-import { CameraView } from '@spin/components/CameraView'
-import { SavePrompt } from '@spin/components/SavePrompt'
-import {
-  DEFAULT_THRESHOLDS,
-  isQualityGood,
-  type SpinThresholds,
-} from '@spin/rules'
-import { speechService } from '@spin/lib/speechService'
-import { playStartBeep, playStopBeep } from '@spin/lib/beepService'
-import { setupHeadsetControl, type HeadsetMode } from '@spin/lib/headsetControl'
-import { saveVideoToCameraRoll } from '@spin/lib/videoSave'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { ArrowLeft, ChartNoAxesColumn, CircleHelp, History, RotateCcw, X } from 'lucide-react'
+import { defaults, useWorkout, type Preferences, type Session } from './hooks/useWorkout'
+import { Viewfinder } from './components/Viewfinder'
+import { Actions, Settings, MoreSettings } from './components/Controls'
+import { Metrics, Trend } from './components/Metrics'
+import { Review, HistoryList } from './components/Review'
+import './tracker.css'
 
-function formatTimestamp(): string {
-  const d = new Date()
-  const pad = (n: number) => n.toString().padStart(2, '0')
-  return `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}-${pad(d.getHours())}${pad(d.getMinutes())}${pad(d.getSeconds())}`
+function load<T,>(key: string, fallback: T): T {
+  try {
+    const stored = JSON.parse(localStorage.getItem(key) || 'null')
+    if (Array.isArray(fallback)) return Array.isArray(stored) ? stored as T : fallback
+    return stored?.limits ? stored : fallback
+  } catch { return fallback }
+}
+
+function Modal({ title, close, children }: { title: string; close: () => void; children: ReactNode }) {
+  const ref = useRef<HTMLDialogElement>(null)
+  useEffect(() => {
+    const el = ref.current!
+    el.showModal()
+    return () => el.close()
+  }, [])
+  return <dialog className="st-modal" ref={ref} onCancel={e => { e.preventDefault(); close() }} aria-label={title}>
+    <div className="st-row st-modal-top"><h2>{title}</h2><button className="st-icon" aria-label="关闭" onClick={close}><X size={20}/></button></div>
+    <div className="st-modal-body">{children}</div>
+  </dialog>
+}
+
+function Guide() {
+  return <div className="st-guide">
+    <h3>机位与取景</h3><p>单人直立旋转。镜头保持水平，固定在接近腰部的高度，留出手臂和冰鞋的空间。避免跟拍和逆光。</p>
+    <h3>转速与完整圈数</h3><p>左右肩连线连续两次沿同一方向转到侧面，算一圈。每圈用时 0.5 秒，即 60 ÷ 0.5 = 120 RPM。只计连续可见的整圈，首尾可能少计。掉帧、反复转身和肩部遮挡会影响结果。</p>
+    <h3>躯干晃动</h3><p>一圈内，肩髋中点连线相对画面竖直方向的估计倾角标准差。越小表示倾角变化越小，持续倾斜也可能很稳定。</p>
+    <h3>双踝横移</h3><p>一圈内双踝中点的左右移动范围，相对于躯干长度的百分比。自由腿也会影响这个数值，不能直接当作冰刀位移。</p>
+    <h3>训练复盘</h3><p>平均转速只计有效时间，晃动和横移取逐圈中位数。缺测显示短横线。所有结果均为单目估计，个人提示线与比赛评分无关。</p>
+  </div>
 }
 
 export default function App() {
-  const containerRef = useRef<HTMLDivElement>(null)
-  const [enabled, setEnabled] = useState(false)
-  const [thresholds, setThresholds] = useState<SpinThresholds>(DEFAULT_THRESHOLDS)
-  const [speechEnabled, setSpeechEnabled] = useState(true)
-  const [isFullscreen, setIsFullscreen] = useState(false)
-
-  const { videoRef, streamRef, state: cameraState, zoom, setZoom, frameRate, setFrameRate, startCamera, stopCamera, switchCamera } = useCamera()
-  const recording = useRecording()
-  const poseState = usePose(videoRef, cameraState.isReady, enabled)
-  const { metrics, scores, status, feedback, speechEvents, getHistory } = useSpinAnalysis(
-    poseState.landmarks,
-    poseState.fps,
-    thresholds
-  )
-
-  // 录制保存相关状态
-  const [savePrompt, setSavePrompt] = useState<{ blob: Blob; filename: string } | null>(null)
-  const [isStopping, setIsStopping] = useState(false)
-  const [isSavingVideo, setIsSavingVideo] = useState(false)
-  const isSavingRef = useRef(false)
-
-  const FS_KEY = 'spin-tracker-fullscreen'
-  const fsPreferRef = useRef(localStorage.getItem(FS_KEY) !== 'false')
-  const fsRestoringRef = useRef(false)
-
-  const enterFullscreen = useCallback(() => {
-    const el = containerRef.current
-    if (!el || document.fullscreenElement) return
-    el.requestFullscreen?.().catch(() => {})
-  }, [])
-
-  const toggleFullscreen = useCallback(() => {
-    if (document.fullscreenElement) {
-      fsPreferRef.current = false
-      localStorage.setItem(FS_KEY, 'false')
-      document.exitFullscreen?.().catch(() => {})
-    } else {
-      fsPreferRef.current = true
-      localStorage.setItem(FS_KEY, 'true')
-      enterFullscreen()
-    }
-  }, [enterFullscreen])
-
-  useEffect(() => {
-    if (fsPreferRef.current) enterFullscreen()
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
-
-  const enterFullscreenRef = useRef(enterFullscreen)
-  useEffect(() => { enterFullscreenRef.current = enterFullscreen }, [enterFullscreen])
-
-  useEffect(() => {
-    const onFsChange = () => {
-      const inFs = !!document.fullscreenElement
-      setIsFullscreen(inFs)
-      if (!inFs && fsPreferRef.current && !fsRestoringRef.current) {
-        fsRestoringRef.current = true
-        setTimeout(() => {
-          fsRestoringRef.current = false
-          if (fsPreferRef.current && !document.fullscreenElement) {
-            enterFullscreenRef.current()
-          }
-        }, 300)
-      }
-    }
-    document.addEventListener('fullscreenchange', onFsChange)
-    return () => document.removeEventListener('fullscreenchange', onFsChange)
-  }, [])
-
-  useEffect(() => {
-    speechService.setEnabled(true)
-  }, [])
-
-  useEffect(() => {
-    if (!speechEnabled) return
-    for (const event of speechEvents) {
-      // Realtime coach MVP: Axis / Speed / Travel (+ tracking)
-      if (
-        event === 'axis_stable'
-        || event === 'axis_wobble'
-        || event === 'drift_detected'
-        || event === 'speed_drop'
-        || event === 'tracking_acquired'
-        || event === 'tracking_lost'
-      ) {
-        speechService.speak(event)
-      }
-    }
-  }, [speechEnabled, speechEvents])
-
-  const handleSpeechToggle = useCallback((v: boolean) => {
-    setSpeechEnabled(v)
-    speechService.setEnabled(v)
-  }, [])
-
-  const handleStart = useCallback(async () => {
-    playStartBeep()
-    speechService.speak('detection_started')
-    setEnabled(true)
-    await startCamera(cameraState.facingMode)
-    // 摄像头就绪后开始录制
-    if (recording.isSupported && streamRef.current) {
-      recording.startRecording(streamRef.current)
-    }
-  }, [startCamera, cameraState.facingMode, recording])
-
-  const handleStop = useCallback(async () => {
-    setIsStopping(true)
-    playStopBeep()
-    setEnabled(false)
-
-    // 停止录制并等待最终 Blob（onstop 触发时 resolve）
-    const blob = recording.isSupported
-      ? await recording.stopRecording()
-      : null
-
-    setIsStopping(false)
-
-    if (blob) {
-      // 录制成功 — 显示保存弹窗，保持摄像头运行
-      speechService.resetCooldowns()
-      speechService.speak('save_prompt')
-      const ext = getVideoExtension(blob.type)
-      setSavePrompt({ blob, filename: `spin-${formatTimestamp()}.${ext}` })
-    } else {
-      // 录制不支持或失败 — 降级为原行为
-      speechService.resetCooldowns()
-      speechService.speak('detection_stopped')
-      stopCamera()
-    }
-  }, [recording, stopCamera])
-
-  const handleSave = useCallback(async () => {
-    if (!savePrompt || isSavingRef.current) return
-    isSavingRef.current = true
-    setIsSavingVideo(true)
-    try {
-      const result = await saveVideoToCameraRoll(savePrompt.blob, savePrompt.filename)
-      if (result === 'shared' || result === 'downloaded') {
-        speechService.speak('video_saved')
-        setSavePrompt(null)
-        stopCamera()
-      }
-      // 'cancelled' / 'failed' → 保持弹窗，用户可重试或放弃
-    } finally {
-      isSavingRef.current = false
-      setIsSavingVideo(false)
-    }
-  }, [savePrompt, stopCamera])
-
-  const handleDiscard = useCallback(() => {
-    if (!savePrompt || isSavingRef.current) return
-    speechService.speak('video_discarded')
-    setSavePrompt(null)
-    stopCamera()
-  }, [savePrompt, stopCamera])
-
-  // 耳机控制 ref — 每次依赖变化时更新，setupHeadsetControl 只调用一次
-  const headsetRef = useRef({
-    onStart: handleStart,
-    onStop: handleStop,
-    onSave: handleSave,
-    onDiscard: handleDiscard,
-    isRunning: false,
-    mode: 'idle' as HeadsetMode,
-  })
-
-  useEffect(() => {
-    const mode: HeadsetMode = savePrompt
-      ? 'save'
-      : (enabled && cameraState.isReady && !isStopping) ? 'detect' : 'idle'
-    headsetRef.current = {
-      onStart: handleStart,
-      onStop: handleStop,
-      onSave: handleSave,
-      onDiscard: handleDiscard,
-      isRunning: enabled && cameraState.isReady,
-      mode,
-    }
-  }, [handleStart, handleStop, handleSave, handleDiscard, enabled, cameraState.isReady, savePrompt, isStopping])
-
-  useEffect(() => {
-    return setupHeadsetControl({
-      onStart: () => { void headsetRef.current.onStart() },
-      onStop: () => { void headsetRef.current.onStop() },
-      onSave: () => { void headsetRef.current.onSave() },
-      onDiscard: () => { void headsetRef.current.onDiscard() },
-      isRunning: () => headsetRef.current.isRunning,
-      getMode: () => headsetRef.current.mode,
-    })
-  }, [])
-
-  const handleThresholdChange = useCallback((partial: Partial<SpinThresholds>) => {
-    setThresholds(prev => ({ ...prev, ...partial }))
-  }, [])
-
-  const isGood = isQualityGood(status.level)
-  const headsetSupported = typeof navigator !== 'undefined' && 'mediaSession' in navigator
-
-  return (
-    <div ref={containerRef} className="relative w-full h-screen overflow-hidden bg-black">
-      <CameraView
-        videoRef={videoRef}
-        isReady={cameraState.isReady}
-        isLoading={poseState.isLoading}
-        loadingMessage={poseState.loadingMessage}
-        downloadProgress={poseState.downloadProgress}
-        error={cameraState.error ?? poseState.error}
-        landmarks={poseState.landmarks}
-        getHistory={getHistory}
-        isGood={isGood}
-        statusText={status.text}
-        statusLevel={status.level}
-        fps={poseState.fps}
-        metrics={metrics}
-        scores={scores}
-        feedback={feedback}
-        thresholds={thresholds}
-        speechEnabled={speechEnabled}
-        isRunning={enabled && cameraState.isReady}
-        facingMode={cameraState.facingMode}
-        isFullscreen={isFullscreen}
-        zoom={zoom}
-        frameRate={frameRate}
-        isRecording={recording.isRecording}
-        onStart={handleStart}
-        onStop={handleStop}
-        onSwitchCamera={() => switchCamera(enabled && cameraState.isReady)}
-        onThresholdChange={handleThresholdChange}
-        onSpeechToggle={handleSpeechToggle}
-        onToggleFullscreen={toggleFullscreen}
-        onZoomChange={setZoom}
-        onFrameRateChange={setFrameRate}
-      />
-      {savePrompt && (
-        <SavePrompt
-          videoBlob={savePrompt.blob}
-          isSaving={isSavingVideo}
-          headsetSupported={headsetSupported}
-          onSave={handleSave}
-          onDiscard={handleDiscard}
-        />
-      )}
+  const [prefs, setPrefs] = useState(() => load('spin-prefs-v1', defaults))
+  const [history, setHistory] = useState(() => load<Session[]>('spin-history-v1', []))
+  const [storageError, setStorageError] = useState(false)
+  const [panel, setPanel] = useState<'训练记录' | '测量说明' | '更多设置' | null>(null)
+  const [saved, setSaved] = useState(false)
+  const [discard, setDiscard] = useState(false)
+  function store(key: string, value: unknown) {
+    try { localStorage.setItem(key, JSON.stringify(value)) } catch { setStorageError(true) }
+  }
+  function updateHistory(value: Session[]) {
+    setHistory(value)
+    store('spin-history-v1', value)
+  }
+  function change(p: Partial<Preferences>) {
+    const next = { ...prefs, ...p }
+    setPrefs(next)
+    store('spin-prefs-v1', next)
+  }
+  const w = useWorkout(prefs, session => updateHistory([session, ...history].slice(0, 20)))
+  function closeReview() {
+    if (w.video && !saved && !discard) { setDiscard(true); return }
+    setDiscard(false)
+    setSaved(false)
+    setPanel(null)
+    w.reset()
+  }
+  const controls = { prefs, change, w }
+  return <main className="st-app">
+    <header className="st-header">
+      <div><a href="/" aria-label="返回平台" title="返回平台"><ArrowLeft size={20}/></a>
+        <div className="st-logo" aria-hidden="true"><i/><i/><i/></div>
+        <h1>Spin Tracker</h1><span>直立旋转训练</span>
+      </div>
+      <nav>
+        <button disabled={w.phase !== 'idle'} onClick={() => setPanel('训练记录')} aria-label="训练记录"><History/><span>训练记录</span></button>
+        <button disabled={w.active || w.phase === 'countdown'} onClick={() => setPanel('测量说明')} aria-label="测量说明"><CircleHelp/><span>测量说明</span></button>
+      </nav>
+    </header>
+    <div className="st-layout">
+      <Viewfinder {...controls}/>
+      <section className="st-data">
+        <div className="st-row"><h2><ChartNoAxesColumn size={19}/>实时数据</h2><small>{w.phase === 'demo' ? '模拟数据' : w.active ? '逐圈更新' : '等待训练'}</small></div>
+        <Metrics count={w.turns.length} data={w.current}/>
+      </section>
+      <Settings {...controls} more={() => setPanel('更多设置')}/>
+      <Actions w={w} prefs={prefs}/>
+      <Trend turns={w.turns} elapsed={w.elapsed}/>
     </div>
-  )
+    {panel && !w.review && <Modal title={panel} close={() => setPanel(null)}>
+      {panel === '测量说明' ? <Guide/> : panel === '更多设置' ? <MoreSettings {...controls}/> : <HistoryList history={history} remove={date => updateHistory(history.filter(s => s.date !== date))}/>}
+      {storageError && <small>本机存储不可用，刷新后数据将丢失。</small>}
+    </Modal>}
+    {w.review && <Modal title={w.review.demo ? '演示复盘' : '训练复盘'} close={closeReview}>
+      <Review session={w.review} video={w.video} onSave={() => { setSaved(true); setDiscard(false) }}/>
+      {storageError && <small>本机存储不可用，记录仅本次有效。</small>}
+      {discard ? <div className="st-discard"><p>录像尚未导出，离开将丢弃原片。</p><button className="st-secondary" onClick={() => setDiscard(false)}>返回</button><button className="st-delete" onClick={closeReview}>放弃录像</button></div>
+        : <button className="st-primary" onClick={closeReview}><RotateCcw/>{w.review.demo ? '返回训练' : '再练一组'}</button>}
+    </Modal>}
+  </main>
 }

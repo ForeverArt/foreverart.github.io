@@ -67,19 +67,14 @@ export function computeRPM(frameHistory: PoseLandmark[][], fps: number): number 
   const zeroCrossings: number[] = []
   for (let i = 1; i < centered.length; i++) {
     if (centered[i - 1] > 0 && centered[i] <= 0) {
-      zeroCrossings.push(i)
+      zeroCrossings.push(i - 1 + centered[i - 1] / (centered[i - 1] - centered[i]))
     }
   }
 
   if (zeroCrossings.length < 2) return 0
 
-  const halfPeriods: number[] = []
-  for (let i = 1; i < zeroCrossings.length; i++) {
-    halfPeriods.push(zeroCrossings[i] - zeroCrossings[i - 1])
-  }
-
-  const avgHalfPeriodFrames = halfPeriods.reduce((a, b) => a + b, 0) / halfPeriods.length
-  const avgPeriodFrames = avgHalfPeriodFrames * 2
+  // Consecutive falling edges are a full revolution apart.
+  const avgPeriodFrames = (zeroCrossings[zeroCrossings.length - 1] - zeroCrossings[0]) / (zeroCrossings.length - 1)
   const rpm = (fps / avgPeriodFrames) * 60
 
   if (rpm < 30 || rpm > 800) return 0

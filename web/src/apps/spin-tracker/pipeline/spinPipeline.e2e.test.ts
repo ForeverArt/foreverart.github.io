@@ -274,39 +274,9 @@ describe('SpinPipeline — 端到端链路验收', () => {
     })
   })
 
-  // ── 旋转速度提取行为记录 ─────────────────────────────────────────────────────
-  //
-  // 已知行为：computeRPM 只统计负向零交叉（正→负），相邻两次之间是完整周期，
-  // 但算法内将其标记为 halfPeriods 并乘以 2，导致输出值 = 实际 RPM / 2。
-  // 例如 120rpm 合成信号 → 输出 60rpm。
-  // 这是算法层面的已知缺陷，测试在此记录实际行为，作为回归基线。
-  // TODO: 修复 computeRPM 的零交叉统计后，将期望值更新为真实 RPM 区间。
-
-  describe('场景：RPM 提取行为基线（含已知 2x 偏差记录）', () => {
-    const FPS = 30
-
-    it('90rpm 合成信号：pipeline 输出 rpm > 0 且 isSpinning = true', () => {
-      const frames = makeSpinFrames(60, FPS, 90, 0)
-      const result = feedPipeline(pipeline, frames, FPS)
-      // 90rpm / 2 = 45，仍 > 30 下限，输出非零
-      expect(result.metrics.rpm).toBeGreaterThan(0)
-      expect(result.metrics.isSpinning).toBe(true)
-    })
-
-    it('【已知偏差】120rpm 合成信号：当前算法输出约 60（= 120/2）', () => {
-      const frames = makeSpinFrames(120, FPS, 120, 0)
-      const result = feedPipeline(pipeline, frames, FPS)
-      // 记录当前偏差行为；修复 computeRPM 后应将 60 改为 ~120
-      expect(result.metrics.rpm).toBe(60)
-    })
-
-    it('60rpm 合成信号：算法输出 30（= 60/2），触及下限截断返回 0', () => {
-      const frames = makeSpinFrames(90, FPS, 60, 0)
-      const result = feedPipeline(pipeline, frames, FPS)
-      // 60/2=30 恰好等于截断下限，computeRPM 返回 30 或 0 均可接受
-      expect(result.metrics.rpm).toBeGreaterThanOrEqual(0)
-      expect(result.metrics.rpm).toBeLessThanOrEqual(60)
-    })
+  it.each([60, 90, 120, 180])('完整周期应还原 %i rpm', rpm => {
+    const result = feedPipeline(pipeline, makeSpinFrames(120, 30, rpm), 30)
+    expect(result.metrics.rpm).toBe(rpm)
   })
 
   // ── 晃动旋转场景 ─────────────────────────────────────────────────────────────

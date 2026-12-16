@@ -9,11 +9,11 @@
 
 ## Definition
 
-肩部左右 X 差信号去均值后，下降过零点间距估计半周期，换算 RPM。
+肩部左右 X 差信号的相邻下降过零点间距对应完整周期。见 [spin.speed](speed.md)。
 
 ## Importance
 
-转速偏低时常伴随松臂；实时教练可提示收臂加速。
+转速是观测量，无法仅凭它判定减速原因。
 
 ## Inputs
 
@@ -22,8 +22,8 @@ Shoulder landmarks over history + FPS.
 ## Formula
 
 1. `signal = leftShoulder.x - rightShoulder.x`
-2. Zero crossings (pos→neg) → half periods
-3. `rpm = (fps / (avgHalfPeriod * 2)) * 60`
+2. Zero crossings (pos→neg) → full periods
+3. `rpm = fps / avgPeriodFrames * 60`
 4. Filter outside 30–800 RPM
 
 ## Validation

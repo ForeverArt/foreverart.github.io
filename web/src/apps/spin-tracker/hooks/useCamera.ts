@@ -60,6 +60,13 @@ function readFrameRateState(track: MediaStreamTrack): FrameRateState {
 export function useCamera() {
   const videoRef = useRef<HTMLVideoElement>(null)
   const streamRef = useRef<MediaStream | null>(null)
+  const generation = useRef(0)
+  const release = useCallback(() => {
+    generation.current++
+    streamRef.current?.getTracks().forEach(track => track.stop())
+    streamRef.current = null
+    if (videoRef.current) videoRef.current.srcObject = null
+  }, [])
   const [state, setState] = useState<CameraState>({
     isReady: false,
     error: null,
@@ -69,16 +76,17 @@ export function useCamera() {
   const [frameRate, setFrameRateState] = useState<FrameRateState>(FPS_OFF)
 
   const startCamera = useCallback(async (facingMode: 'environment' | 'user' = 'environment') => {
-    // 停止现有流
-    if (streamRef.current) {
-      streamRef.current.getTracks().forEach(t => t.stop())
-      streamRef.current = null
-    }
+    release()
+    const id = generation.current
 
     setState(s => ({ ...s, isReady: false, error: null, facingMode }))
     setZoomState(ZOOM_OFF)
     setFrameRateState(FPS_OFF)
 
+    if (!navigator.mediaDevices?.getUserMedia) {
+      setState(s => ({ ...s, error: '相机不可用。请用系统浏览器通过 HTTPS 或 localhost 打开。' }))
+      return
+    }
     try {
       const stream = await navigator.mediaDevices.getUserMedia({
         video: {
@@ -90,41 +98,37 @@ export function useCamera() {
         audio: false,
       })
 
+      if (id !== generation.current || !videoRef.current) {
+        stream.getTracks().forEach(track => track.stop())
+        return
+      }
       streamRef.current = stream
 
       if (videoRef.current) {
         videoRef.current.srcObject = stream
         await videoRef.current.play()
-        setState(s => ({ ...s, isReady: true }))
+        if (id !== generation.current) return
         const track = stream.getVideoTracks()[0]
         if (track) {
-          const zs = readZoomState(track)
-          // 设备支持广角（zoom.min < 1）时，启动即主动切到广角端
-          if (zs.supported && zs.min < 1) {
-            try {
-              await track.applyConstraints({ advanced: [{ zoom: zs.min } as MediaTrackConstraintSet] })
-              zs.current = zs.min
-            } catch { /* 部分设备 apply 可能失败，回退到设备当前值 */ }
+          track.onended = () => {
+            if (id === generation.current) setState(s => ({ ...s, isReady: false, error: '相机连接已中断，请重新开启。' }))
           }
-          setZoomState(zs)
-
-          // 帧率：读取设备上限，默认切到最高可用档位（上限≥60 取 60，否则取上限）
-          const fs = readFrameRateState(track)
-          if (fs.supported && fs.max > 30) {
-            const target = fs.max >= 60 ? 60 : fs.max
-            try {
-              await track.applyConstraints({ advanced: [{ frameRate: target }] })
-              fs.current = target
-            } catch { /* 回退到设备当前帧率 */ }
-          }
-          setFrameRateState(fs)
+          const facing = track.getSettings().facingMode
+          setState(s => ({ ...s, isReady: true, facingMode: facing === 'user' || facing === 'environment' ? facing : facingMode }))
+          setZoomState(readZoomState(track))
+          setFrameRateState(readFrameRateState(track))
         }
       }
     } catch (err) {
-      const msg = err instanceof Error ? err.message : '无法访问摄像头'
-      setState(s => ({ ...s, error: msg }))
+      if (id !== generation.current) return
+      release()
+      const name = err instanceof Error ? err.name : ''
+      const error = name === 'NotAllowedError' ? '未获得相机权限。请在浏览器的网站设置中允许使用相机，再重试。'
+        : name === 'NotFoundError' ? '未找到相机。请连接设备，或先体验演示。'
+        : '无法启动相机。请关闭其他占用相机的应用，再重试。'
+      setState(s => ({ ...s, isReady: false, error }))
     }
-  }, [])
+  }, [release])
 
   const switchCamera = useCallback((isRunning: boolean) => {
     const next = state.facingMode === 'environment' ? 'user' : 'environment'
@@ -137,14 +141,11 @@ export function useCamera() {
   }, [state.facingMode, startCamera])
 
   const stopCamera = useCallback(() => {
-    if (streamRef.current) {
-      streamRef.current.getTracks().forEach(t => t.stop())
-      streamRef.current = null
-    }
-    setState(s => ({ ...s, isReady: false }))
+    release()
+    setState(s => ({ ...s, isReady: false, error: null }))
     setZoomState(ZOOM_OFF)
     setFrameRateState(FPS_OFF)
-  }, [])
+  }, [release])
 
   /** 设置变焦倍率，自动 clamp 到设备支持范围 */
   const setZoom = useCallback((value: number) => {
@@ -167,13 +168,7 @@ export function useCamera() {
   }, [frameRate.max])
 
   // 组件卸载时清理
-  useEffect(() => {
-    return () => {
-      if (streamRef.current) {
-        streamRef.current.getTracks().forEach(t => t.stop())
-      }
-    }
-  }, [])
+  useEffect(() => release, [release])
 
   return { videoRef, streamRef, state, zoom, setZoom, frameRate, setFrameRate, startCamera, stopCamera, switchCamera }
 }

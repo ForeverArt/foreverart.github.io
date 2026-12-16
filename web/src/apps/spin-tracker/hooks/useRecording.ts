@@ -60,17 +60,19 @@ export function useRecording() {
     }
 
     recorder.ondataavailable = (e) => {
-      if (e.data.size > 0) chunksRef.current.push(e.data)
+      if (recorderRef.current === recorder && e.data.size > 0) chunksRef.current.push(e.data)
     }
     recorder.onstop = () => {
+      if (recorderRef.current !== recorder) return
       const blob = new Blob(chunksRef.current, { type: recorder.mimeType || 'video/webm' })
       chunksRef.current = []
       recorderRef.current = null
       setIsRecording(false)
-      resolveRef.current?.(blob)
+      resolveRef.current?.(blob.size ? blob : null)
       resolveRef.current = null
     }
     recorder.onerror = () => {
+      if (recorderRef.current !== recorder) return
       chunksRef.current = []
       recorderRef.current = null
       setIsRecording(false)
@@ -78,7 +80,7 @@ export function useRecording() {
       resolveRef.current = null
     }
 
-    recorder.start()
+    try { recorder.start(1000) } catch { return false }
     recorderRef.current = recorder
     setIsRecording(true)
     return true
@@ -91,8 +93,17 @@ export function useRecording() {
         resolve(null)
         return
       }
-      resolveRef.current = resolve
-      r.stop()
+      const timer = window.setTimeout(() => {
+        if (recorderRef.current === r) {
+          recorderRef.current = null
+          chunksRef.current = []
+          resolveRef.current = null
+          setIsRecording(false)
+          resolve(null)
+        }
+      }, 4000)
+      resolveRef.current = blob => { clearTimeout(timer); resolve(blob) }
+      try { r.stop() } catch { r.onerror?.(new Event('error')) }
     })
   }, [])
 
